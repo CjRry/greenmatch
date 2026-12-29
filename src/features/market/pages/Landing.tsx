@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { CalendarClock, ChevronLeft, ChevronRight, Cog, FileCheck2, Leaf, PiggyBank, SearchX, Store, X, Zap } from 'lucide-react'
+import { CalendarClock, ChevronLeft, ChevronRight, Cog, FileCheck2, Leaf, PiggyBank, Search, SearchX, Store, X, Zap } from 'lucide-react'
 import { SPECIALTY_LABEL } from '../../../core/constants/equipment'
 import { CITIES } from '../../../core/constants/geo'
 import { formatNtd, formatNumber } from '../../../core/format'
@@ -54,7 +54,7 @@ export default function Landing() {
 }
 
 /**
- * The market as an editorial home page: a picture with the search card on it, then what the platform does,
+ * The market as an editorial home page: a full-width picture with the search on it, then what the platform does,
  * a featured vendor, published results, ranking, stories and every collection. A search or category
  * collapses all of it to the results. Filters live in the URL so Back and shared links keep them.
  * The walkthroughs and samples live in 案例儲存庫.
@@ -150,17 +150,22 @@ function MarketHome() {
 
   return (
     <div className="page-head flex flex-col">
-      <section aria-label="搜尋節能廠商" className={cx('bleed relative flex flex-col lg:justify-end', filtering ? 'lg:min-h-[28rem]' : 'lg:min-h-[46rem]')}>
-        <div className={cx('overflow-hidden lg:absolute lg:inset-x-0 lg:top-0 lg:bottom-16 lg:h-auto', filtering ? 'h-32' : 'h-60 sm:h-80')}>
+      <section
+        aria-label="搜尋節能廠商"
+        className={cx('bleed relative isolate flex items-center overflow-hidden bg-night', filtering ? 'min-h-72 py-10' : 'min-h-[32rem] py-16 lg:min-h-[40rem]')}
+      >
+        <div className="absolute inset-0 -z-10">
           <Scene kind="valley" />
+          {/* Darkens only the side the words sit on, so the picture stays clear. */}
+          <div className="absolute inset-0 bg-night/55 lg:bg-transparent lg:bg-linear-to-r lg:from-night/85 lg:via-night/50 lg:to-transparent" />
         </div>
-        <div className="relative mx-auto w-full max-w-[1200px] lg:px-4">
-          <div className="border-b-4 border-brand bg-surface px-5 py-10 text-center sm:px-10 lg:ml-auto lg:w-[33rem] lg:py-14 lg:shadow-card">
-            <h1 className="font-display text-4xl font-bold text-ink sm:text-5xl">找節能廠商</h1>
-            <p className="mx-auto mt-3 max-w-md text-ink-soft sm:text-lg">說出設備的問題，平台推薦 2 家廠商並附上理由。</p>
+        <div className="mx-auto w-full max-w-[1200px] px-4">
+          <div className="max-w-2xl">
+            <h1 className={cx('font-display font-bold text-on-night', filtering ? 'text-4xl' : 'text-5xl sm:text-6xl lg:text-7xl')}>找節能廠商</h1>
+            <p className="mt-4 text-lg text-balance text-on-night sm:text-xl">說出設備的問題，平台推薦 2 家廠商並附上理由。</p>
             <form
               role="search"
-              className="mx-auto mt-6 flex max-w-md flex-col gap-2 sm:flex-row sm:gap-0"
+              className="mt-8 flex items-center gap-2 rounded-md bg-on-night p-2 shadow-card focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-on-night"
               onSubmit={(e) => {
                 e.preventDefault()
                 setParam('q', draft.trim())
@@ -169,6 +174,7 @@ function MarketHome() {
               <label htmlFor="home-search" className="sr-only">
                 搜尋廠商、設備或產業
               </label>
+              <Search className="ml-3 hidden size-5 shrink-0 text-night/60 sm:block" aria-hidden />
               <input
                 id="home-search"
                 type="search"
@@ -177,21 +183,26 @@ function MarketHome() {
                   setDraft(e.target.value)
                   if (!e.target.value) setParam('q', '')
                 }}
-                placeholder="例如：空壓機、食品加工、台南"
+                placeholder="空壓機、食品加工、台南"
                 enterKeyHint="search"
-                className="h-14 min-w-0 shrink-0 rounded-sm sm:flex-1 sm:shrink border border-line-strong bg-surface px-4 text-base text-ink placeholder:text-muted focus:border-brand"
+                className="h-12 min-w-0 flex-1 bg-transparent px-2 text-base text-night outline-none placeholder:text-night/60 sm:text-lg"
               />
-              <Button type="submit" size="lg">
-                搜尋廠商
+              <Button type="submit" size="lg" aria-label="搜尋廠商" className="shrink-0">
+                <span>
+                  搜尋<span className="hidden sm:inline">廠商</span>
+                </span>
               </Button>
             </form>
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-1">
-              <Link to={paths.billCheckup()} className={TEXT_LINK}>
-                免費做電費單健檢
-              </Link>
-              <Link to={startNeed} className={TEXT_LINK}>
-                登記節能需求
-              </Link>
+            <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-1">
+              {[
+                { to: paths.billCheckup(), label: '免費做電費單健檢' },
+                { to: startNeed, label: '登記節能需求' },
+              ].map((l) => (
+                <Link key={l.label} to={l.to} className="inline-flex min-h-11 items-center gap-1 font-bold text-on-night underline-offset-4 hover:underline">
+                  {l.label}
+                  <ChevronRight className="size-4" aria-hidden />
+                </Link>
+              ))}
             </div>
           </div>
         </div>

@@ -56,7 +56,7 @@ describe('useSearchLog on the search pages', () => {
     vi.useFakeTimers()
     const home = renderPage(<Landing />)
     await wait(0)
-    type('例如：空壓機、食品加工、台南', '台南')
+    type('空壓機、食品加工、台南', '台南')
     fireEvent.click(screen.getByRole('button', { name: '搜尋廠商' }))
     await wait(SEARCH_LOG_DELAY_MS)
     expect(await read(home.store)).toMatchObject([{ companyId: null, role: null, source: 'home', query: '台南' }])
