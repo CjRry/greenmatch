@@ -39,7 +39,7 @@ Pages render inside `Shell` (header, persona switcher, mode banner, mobile botto
 - Landing → `register(role)`, `vendors()`, `needs()`, and the persona switcher for demo sign-in.
 - Register → saves the company, `signInAs(id)`, navigates to `me()` (from `?mode=quick`) or `newNeed()` / `needs()`. `?mode=quick` creates a non-demo company (`isDemo: false`) and optional initial `CarbonInventory` via `market/lib/quickRegister.ts`.
 - Factory: `newNeed()` → NeedWizard saves Need + Case at stage `assess` → navigates to `caseMatch(caseId)`.
-- MatchResult: supports live weight-preset/slider re-ranking (`rankVendors(..., weights, cases)`); factory confirms the 2 recommended vendors as the shortlist → case moves to `survey` → `case(id)`.
+- MatchResult: supports live weight-preset/slider re-ranking (`rankVendors(..., weights, cases, needs)`; no `weights` = trained model); factory confirms the 2 recommended vendors as the shortlist → case moves to `survey` → `case(id)`.
 - CaseCenter (`/cases/:id?tab=progress|match|quotes`) embeds `CaseTracker`, `MatchResult`, and `QuoteCompare` under Tabs while keeping standalone `/cases/:id/match` and `/cases/:id/quotes` deep links. `CaseTracker` hides post-selection events (`contract` onward, via `visibleEventsForViewer`) as well as `contractNtd`/`startDate`/`endDate` from unselected vendors; it still links to `caseMatch(id)` while stage is `assess`, to `caseQuotes(id)` from stage `quote` on, and (vendor on the shortlist, stage `quote`) to `caseQuoteNew(id)`.
 - QuoteCompare: includes interactive ROI sensitivity calculator (`computeInteractiveRoi`).
 - CarbonDashboard (`/carbon`) embeds `CarbonEntry`'s shared `EntryForm` (`carbon/components/EntryForm.tsx`) via an inline 12-month editing tab and provides live Quick Carbon Calculator (`carbon/lib/quickCalc.ts`) alongside `/carbon/entry`.
@@ -72,6 +72,27 @@ await store.set('caseEvents', { id: store.newId('ev'), caseId: id, stage: 'asses
 ```
 Arrays are replaced by `update`, objects merge. Sort and filter in the component; order is not guaranteed.
 
+### Search log (`src/core/searchLog.ts`)
+
+`useSearchLog({ source, query, filters, resultCount })` saves searches to the `searchLogs` collection (`SearchLog`):
+after typing pauses or on leaving the page, newest 500 kept, never on the shared `db` backend.
+Under `npm run dev` each search also goes to SQLite (`local-data/search.db`, git-ignored) through `/api/search-logs`
+(`scripts/search-db.mjs`, client `src/core/searchDb.ts`); the published build has no backend. 「重設示範資料」 clears both.
+
+### Recommendation feedback (`src/core/domain/personalWeights.ts`)
+
+「適合／不適合」 on a recommended vendor saves a `RecommendFeedback` (one per case and vendor, never on the shared `db` backend).
+`personalFor(feedback, factoryId, caseId)` turns them into `{ weights, dismissed }` for the last argument of `rankVendors`:
+votes are added to the 16 survey votes (at most 16 personal ones) and vendors turned down for this case go last.
+
+### Recommendation choices (`src/core/recommendLog.ts`)
+
+`const record = useRecordChoice(); void record({ c, action, recs, vendorIds, reason })` appends a `RecommendChoice`:
+who was shown (rank, scores, five factor scores), the weights in use, who could be picked, who was picked and why.
+Actions: `fits`, `unfit`, `undo`, `invite`, `select`. It is for later calibration only; **ranking must not read it**.
+Never on the shared `db` backend. Browser keeps the newest 500; `npm run dev` also writes SQLite through
+`/api/recommend-choices`. Rows from demo cases have `isDemo: true` and must be left out of training.
+
 ### Session (`src/core/session.tsx`)
 
 `const { company, companyId, role, viewerId, signInAs, signOut } = useSession()` — the demo persona.
@@ -91,8 +112,9 @@ New companies set `ownerId: viewerId` and `isDemo: false`.
 ### Domain logic (`src/core/domain/*`)
 
 - `factoryFacts.ts`: single source of truth for factory energy/operating facts and platform defaults (`DEFAULT_ELECTRICITY_PRICE_NTD = 4.2`, `DEFAULT_DAILY_HOURS = 16`, `DEFAULT_ANNUAL_DAYS = 300`, `DEFAULT_ANNUAL_OPERATING_HOURS`, `DEFAULT_FALLBACK_MONTHLY_KWH`, `CARBON_FEE_THRESHOLD_TONS`, `CARBON_FEE_PER_TON_NTD`, `DEFAULT_EQUIPMENT_SHARES`, `ELECTRICITY_FACTOR`). Provides `resolveFactoryFacts(factory, latestCarbonInventory?)` (returning values, `'user' | 'estimate'` source, and Traditional Chinese notes), `buildFactoryFactPatch(factory, updates, now)`, `factSourceKind`, `overallFactSource`, and `formatEquipmentSummary`.
-- `matching.ts`: `rankVendors(need, factory, companies, reviews, weights?, cases?)` → top 2 `Recommendation`s with
-  5 factor scores (including same-industry collaboration inside `track`) and reason text. `DEFAULT_WEIGHTS`, `FACTOR_KEYS`, `FACTOR_LABEL`, `requiredSpecialties`, `itemLabel`, `vendorIndustryExperience`, `sameIndustrySummary`.
+- `matching.ts`: `rankVendors(need, factory, companies, reviews, weights?, cases?, needs?, personal?)` → top 2 `Recommendation`s with
+  5 factor scores (including same-industry collaboration inside `track`) and reason text. Vendors whose own specialties include the
+  first requested item rank ahead of the rest, then by score. `SURVEY_VOTES`, `formatWeightPct`, `DEFAULT_WEIGHTS` (survey votes ÷ 16), `FACTOR_KEYS`, `FACTOR_LABEL`, `requiredSpecialties`, `itemLabel`, `vendorIndustryExperience`, `sameIndustrySummary`.
 - `carbon.ts`: `summarizeInventory(inv)` (scope1T, scope2T, totalT, months[], filledMonths — typed months only, estimatedMonths, stepsDone),
   `monthsUpToToday(year, taipeiToday)`, `applyEstimatedMonthlyKwh(months, kwh, fillable)` (fills blank/estimated months only, tags `kwhSource: 'estimate'`),
   `scope1Kg`, `scope2Kg`, `latestInventory`, `inventoryId`, `emptyInventory`.

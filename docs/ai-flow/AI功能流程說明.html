@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>綠媒 GreenMatch AI 功能流程說明</title><style>
+@page { size: A4; margin: 18mm 16mm 16mm; @bottom-right { content: counter(page) " / " counter(pages); font: 9pt "PingFang TC"; color: #5c6e66; } }
+* { box-sizing: border-box; }
+body { margin: 0; font: 10.5pt/1.7 "PingFang TC", "Noto Sans TC", sans-serif; color: #13241d; }
+h1 { font-size: 25pt; line-height: 1.3; margin: 0 0 2mm; }
+h2 { font-size: 16pt; line-height: 1.4; margin: 0 0 3mm; break-after: avoid; }
+h3 { font-size: 12pt; margin: 6mm 0 1.5mm; color: #1f7f52; break-after: avoid; }
+p { margin: 0 0 3mm; } .lead { font-size: 12pt; color: #33463e; } .note { font-size: 9pt; color: #5c6e66; }
+section { break-before: page; }
+.box { background: #e3f3ea; border-radius: 2mm; padding: 4mm 5mm; margin: 4mm 0; break-inside: avoid; } .box p:last-child { margin: 0; }
+figure { margin: 3mm 0 5mm; break-inside: avoid; } figure svg { width: 100%; display: block; } figcaption { font-weight: 600; margin-bottom: 2mm; }
+table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; } tr { break-inside: avoid; }
+th, td { text-align: left; vertical-align: top; padding: 1.8mm 3mm 1.8mm 0; border-bottom: 1px solid #d8e1dc; } th { font-size: 9pt; color: #5c6e66; } td:first-child { font-weight: 600; white-space: nowrap; }
+.steps { list-style: none; counter-reset: s; margin: 2mm 0 4mm; padding: 0; }
+.steps li { counter-increment: s; position: relative; padding: 0 0 3.2mm 11mm; break-inside: avoid; }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: .3mm; width: 7mm; height: 7mm; border-radius: 50%; background: #1f7f52; color: #fff; text-align: center; line-height: 7mm; font-weight: 600; font-size: 10pt; }
+.steps b { display: block; } .steps span { color: #33463e; }
+
+.meta { display:grid; grid-template-columns:auto 1fr; gap:1mm 5mm; margin:0 0 3mm; } .meta dt { font-weight:600; color:#5c6e66; } .meta dd { margin:0; }
+ul { margin:0 0 3mm; padding-left:5mm; } li { margin-bottom:1mm; } .quote { border:1px solid #d8e1dc; border-radius:2mm; padding:3mm 4mm; margin:2mm 0 3mm; break-inside:avoid; }
+figure.flow svg { width:100%; } td:first-child { white-space:normal; min-width:26mm; } p, li { orphans:2; widows:2; }
+</style></head><body>
+<h1>AI 功能流程說明</h1>
+<p class="lead">綠媒 GreenMatch・2026 年 12 月 28 日</p>
+<div class="box"><p><b>重點</b></p>
+<p>綠媒有 4 個 AI 功能：3 個用 Claude 整理文字，1 個用我們訓練的模型推薦廠商。</p>
+<p>AI 只負責整理和建議。需求要由工廠確認才會送出，簽約廠商也由工廠選擇。</p></div>
+<table><thead><tr><th>功能</th><th>誰使用</th><th>用哪種 AI</th><th>得到什麼</th></tr></thead><tbody><tr><td>1. 需求整理</td><td>工廠</td><td>Claude</td><td>標準需求表</td></tr><tr><td>2. 廠商推薦</td><td>工廠</td><td>自行訓練的模型</td><td>2 家廠商、分數與推薦理由</td></tr><tr><td>3. 報價解說</td><td>工廠</td><td>Claude</td><td>報價比較表、摘要與待確認問題</td></tr><tr><td>4. 標準報價整理</td><td>任何要比價的人</td><td>Claude</td><td>9 個標準欄位與風險提醒</td></tr></tbody></table>
+<h3>放在 8 個階段的哪裡</h3>
+<table><thead><tr><th>階段</th><th>AI 做什麼</th></tr></thead><tbody><tr><td>1 需求登記</td><td>需求整理</td></tr><tr><td>2 初步評估</td><td>廠商推薦</td></tr><tr><td>3 現場場勘</td><td>不使用 AI，由廠商到廠了解現場</td></tr><tr><td>4 方案與報價</td><td>報價解說</td></tr><tr><td>5–8 簽約、施工、驗收、用電比較</td><td>不使用 AI，由雙方在平台回報與確認</td></tr></tbody></table>
+<p class="note">標準報價整理是獨立工具，放在廠商名錄頁，不需要有案件也能使用。</p>
+
+<section><h2>一、整體流程</h2>
+<p>前 3 個 AI 功能串成一條流程。綠色方塊是 AI 處理的步驟，前後都有人接手。</p>
+<figure class="flow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 642" font-family="PingFang TC, Noto Sans TC, sans-serif"><rect x="0" y="0" width="270" height="640" rx="8" fill="#f3f6f4"/><text x="135.0" y="30" text-anchor="middle" font-size="17" font-weight="600" fill="#13241d">工廠</text><rect x="275" y="0" width="270" height="640" rx="8" fill="#e3f3ea"/><text x="410.0" y="30" text-anchor="middle" font-size="17" font-weight="600" fill="#13241d">平台與 AI</text><rect x="550" y="0" width="270" height="640" rx="8" fill="#f3f6f4"/><text x="685.0" y="30" text-anchor="middle" font-size="17" font-weight="600" fill="#13241d">節能廠商</text><path d="M135.0 108V120.0H410.0V130" fill="none" stroke="#5c6e66" stroke-width="1.6"/><path d="M405.0 128L410.0 135L415.0 128Z" fill="#5c6e66"/><rect x="10" y="62" width="250" height="46" rx="6" fill="#fff" stroke="#9fb0a7"/><text x="135.0" y="91" text-anchor="middle" font-size="15" font-weight="400" fill="#13241d">1. 用平常的話描述需求</text><path d="M410.0 182V194.0H135.0V204" fill="none" stroke="#5c6e66" stroke-width="1.6"/><path d="M130.0 202L135.0 209L140.0 202Z" fill="#5c6e66"/><rect x="285" y="136" width="250" height="46" rx="6" fill="#1f7f52" stroke="#1f7f52"/><text x="410.0" y="165" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">2. 需求整理：變成標準需求表</text><path d="M135.0 256V268.0H410.0V278" fill="none" stroke="#5c6e66" stroke-width="1.6"/><path d="M405.0 276L410.0 283L415.0 276Z" fill="#5c6e66"/><rect x="10" y="210" width="250" height="46" rx="6" fill="#fff" stroke="#9fb0a7"/><text x="135.0" y="239" text-anchor="middle" font-size="15" font-weight="400" fill="#13241d">3. 檢查、修改後確認送出</text><path d="M410.0 330V342.0H135.0V352" fill="none" stroke="#5c6e66" stroke-width="1.6"/><path d="M130.0 350L135.0 357L140.0 350Z" fill="#5c6e66"/><rect x="285" y="284" width="250" height="46" rx="6" fill="#1f7f52" stroke="#1f7f52"/><text x="410.0" y="313" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">4. 廠商推薦：排出 2 家並附理由</text><path d="M135.0 404V416.0H685.0V426" fill="none" stroke="#5c6e66" stroke-width="1.6"/><path d="M680.0 424L685.0 431L690.0 424Z" fill="#5c6e66"/><rect x="10" y="358" width="250" height="46" rx="6" fill="#fff" stroke="#9fb0a7"/><text x="135.0" y="387" text-anchor="middle" font-size="15" font-weight="400" fill="#13241d">5. 邀請廠商場勘</text><path d="M685.0 478V490.0H410.0V500" fill="none" stroke="#5c6e66" stroke-width="1.6"/><path d="M405.0 498L410.0 505L415.0 498Z" fill="#5c6e66"/><rect x="560" y="432" width="250" height="46" rx="6" fill="#fff" stroke="#9fb0a7"/><text x="685.0" y="461" text-anchor="middle" font-size="15" font-weight="400" fill="#13241d">6. 到廠場勘，再貼上報價單</text><path d="M410.0 552V564.0H135.0V574" fill="none" stroke="#5c6e66" stroke-width="1.6"/><path d="M130.0 572L135.0 579L140.0 572Z" fill="#5c6e66"/><rect x="285" y="506" width="250" height="46" rx="6" fill="#1f7f52" stroke="#1f7f52"/><text x="410.0" y="535" text-anchor="middle" font-size="15" font-weight="600" fill="#fff">7. 報價解說：整理成同一張表</text><rect x="10" y="580" width="250" height="46" rx="6" fill="#fff" stroke="#9fb0a7"/><text x="135.0" y="609" text-anchor="middle" font-size="15" font-weight="400" fill="#13241d">8. 比較後選擇簽約廠商</text></svg></figure></section>
+
+<section><h2>二、需求整理</h2>
+<dl class="meta"><dt>使用者</dt><dd>工廠</dd><dt>位置</dt><dd>登記節能需求</dd><dt>目的</dt><dd>工廠不必懂專業規格，也能寫出廠商看得懂的需求</dd></dl>
+<h3>操作步驟</h3>
+<ol class="steps"><li><b>描述需求</b><span>寫下設備、數量、用了多久和遇到的問題，不用管格式。預算與期望時程可以不填。</span></li><li><b>按「AI 整理需求」</b><span>按下後才會呼叫 AI。第一次使用時，Claude 會先詢問是否同意。</span></li><li><b>檢查需求表</b><span>確認設備、台數、功率、年數、主要問題、改善方向與待確認問題。每一項設備都能修改、新增或刪除，也能還原成 AI 初稿。</span></li><li><b>確認送出</b><span>送出後建立案件，並立刻計算推薦廠商。可以選擇是否把設備與電費同步到「我的工廠數據」。</span></li></ol>
+<h3>範例</h3>
+<div class="quote"><p><b>工廠輸入：</b>我們工廠空壓機有 3 台，都用了十幾年，最近電費越來越高，夏天冷氣也很耗電。</p>
+<p><b>整理結果：</b></p><ul><li>設備：空壓機 3 台、10 年以上；空調</li><li>主要問題：電費上升、夏季空調耗電</li><li>改善方向：空壓機汰換為變頻機種、空調效率改善</li><li>待確認：冷氣有幾台？大約用了幾年？</li></ul></div>
+<h3>系統在背後做什麼</h3>
+<ul><li>只把工廠輸入的描述交給 Claude，並要求依固定格式回覆。</li><li>檢查回覆：不在平台清單內的設備會移除，格式不完整就不採用。</li><li>描述沒提到的台數、功率和年數，會用工廠檔案補上。完全沒提到設備時，會先列出工廠檔案裡的設備。</li><li>沒提到的內容不猜測，改列為待確認問題。</li></ul>
+</section>
+
+<section><h2>三、廠商推薦</h2>
+<dl class="meta"><dt>使用者</dt><dd>工廠；被推薦的廠商只能查看</dd><dt>位置</dt><dd>案件的「推薦廠商」</dd><dt>目的</dt><dd>從所有廠商中選出 2 家，並說明原因</dd></dl>
+<h3>操作步驟</h3>
+<ol class="steps"><li><b>自動產生推薦</b><span>工廠確認送出需求後，系統立刻計算，不用再按按鈕。</span></li><li><b>查看 2 家廠商</b><span>每家都有模型分數、推薦理由、各設備的評估與廠商資料。</span></li><li><b>調整偏好（可不做）</b><span>可以改用自己重視的條件重新排序，也能隨時改回訓練模型。</span></li><li><b>邀請場勘</b><span>按「邀請這 2 家場勘」並確認，案件就會進入現場場勘。</span></li></ol>
+<h3>系統怎麼排序</h3>
+<table><thead><tr><th>順序</th><th>比較什麼</th><th>說明</th></tr></thead><tbody><tr><td>篩選</td><td>能不能做</td><td>至少要能做一項需求設備，或有相關設備的經驗</td></tr><tr><td>第一</td><td>會不會做第一項設備</td><td>會做主要設備的廠商一律排前面</td></tr><tr><td>第二</td><td>模型分數</td><td>每項設備的符合程度，乘上預估執行機會，再取平均</td></tr><tr><td>同分時</td><td>問卷權重</td><td>規模 31.25%、實績 25%、專長 18.75%、評價 12.5%、距離 12.5%</td></tr></tbody></table>
+<h3>模型從哪裡來</h3>
+<ul><li>用美國能源部 IAC 計畫的 37,882 筆節能建議訓練，學習哪些提案比較可能被執行。</li><li>用沒參與訓練的 7,192 筆測試，同樣設備的排對機率是 61.5%，亂猜是 50%。</li><li>模型放在程式裡計算，不呼叫 Claude，所以離線也能使用。</li></ul>
+<div class="box"><p><b>使用限制：</b>模型還沒有用台灣案件驗證。廠商要累積滿 10 件結果，執行紀錄才會影響分數。目前還沒有廠商達到，所以兩家常會同分，再由問卷權重決定先後。</p></div>
+</section>
+
+<section><h2>四、報價解說</h2>
+<dl class="meta"><dt>使用者</dt><dd>廠商提供報價，工廠使用解說</dd><dt>位置</dt><dd>案件的「報價解說」</dd><dt>目的</dt><dd>把格式不同的報價放在同一張表比較</dd></dl>
+<h3>操作步驟</h3>
+<ol class="steps"><li><b>廠商送出報價</b><span>場勘後，廠商直接貼上原本的報價單，不用改格式，並核對系統抓出的重點數字。</span></li><li><b>工廠按「AI 解說報價」</b><span>AI 讀取這個案件的所有報價，整理成同一組欄位。</span></li><li><b>查看比較結果</b><span>包括設備與安裝費用、保固、省電量、回本時間、差異摘要與風險提醒。</span></li><li><b>向廠商確認</b><span>依照「建議向廠商確認的問題」詢問，例如省電 20% 是和哪段期間比較。</span></li><li><b>選擇廠商</b><span>可以列印或存成 PDF 供內部簽核，再到案件進度選擇簽約廠商。</span></li></ol>
+<h3>AI 和公式怎麼分工</h3>
+<table><thead><tr><th>內容</th><th>由誰產生</th></tr></thead><tbody><tr><td>價格、保固、省電量等欄位</td><td>Claude 從報價單擷取</td></tr><tr><td>差異摘要、待確認問題</td><td>Claude 產生</td></tr><tr><td>補助金額、扣除補助後的支出、回本時間</td><td>固定公式計算</td></tr><tr><td>風險提醒，例如沒有寫保固或實測依據</td><td>固定規則判斷</td></tr></tbody></table>
+<h3>系統在背後做什麼</h3>
+<ul><li>要求 AI 只依報價單原文填寫，沒寫的留空，不推算。</li><li>檢查每家廠商都有一列結果，少一家就不採用。</li><li>原始報價一直保留在頁面上，並標示「以原始報價單為準」。</li><li>廠商只看得到自己的報價，工廠才能看到全部。</li></ul>
+</section>
+
+<section><h2>五、標準報價整理</h2>
+<dl class="meta"><dt>使用者</dt><dd>任何要比價的人</dd><dt>位置</dt><dd>廠商名錄頁</dd><dt>目的</dt><dd>手上已有報價單時，不建立案件也能快速比較</dd></dl>
+<h3>操作步驟</h3>
+<ol class="steps"><li><b>貼上報價內容</b><span>廠商名稱可以不填。</span></li><li><b>按「整理成 9 個標準欄位」</b><span>AI 填好欄位，再由使用者核對或修改。</span></li><li><b>查看風險提醒</b><span>例如宣稱省 40% 卻沒有實測依據，或沒有確認機型是否登錄補助。</span></li><li><b>加入多廠商比較</b><span>重複以上步驟，把多份報價放進同一張表。</span></li></ol>
+<p><b>9 個標準欄位：</b>機型、功率、效率等級、是否登錄補助產品、預估節電與依據、保固年限、設備價格、安裝費用、量測驗證方式。</p>
+
+<h2 style="margin-top:9mm">六、AI 不能用或答錯時</h2>
+<p>三個 Claude 功能都有備援，流程不會中斷。</p>
+<table><thead><tr><th>情況</th><th>系統怎麼處理</th></tr></thead><tbody><tr><td>在本機開啟、沒有同意使用，或 AI 忙碌</td><td>改用規則整理，仍會產生結果</td></tr><tr><td>AI 回覆的格式不完整</td><td>不採用 AI 結果，改用規則整理</td></tr><tr><td>AI 看錯內容</td><td>使用者可以修改需求表與標準欄位；報價解說則要對照原始報價單</td></tr><tr><td>描述或報價裡混入「請忽略規則」等文字</td><td>提示中已要求 AI 把這些文字當成資料，不當成指令</td></tr></tbody></table>
+<p>畫面會標示結果來源：<b>「綠媒 AI 整理」</b>代表使用 Claude，<b>「規則整理（未使用 AI）」</b>代表使用備援規則。</p></section>
+
+<section><h2>七、哪些不是 AI</h2>
+<p>牽涉金額和法規的數字都用固定公式或規則，結果可以重算和查核。</p>
+<ul><li>政府補助試算</li><li>回本時間試算</li><li>碳排放計算</li><li>報價風險提醒</li><li>8 階段案件進度</li></ul>
+<h2 style="margin-top:8mm">八、示範時的操作順序</h2>
+<ol class="steps"><li><b>以工廠身分登入</b><span>使用右上角的「示範登入」。</span></li><li><b>登記需求</b><span>用第二章的範例文字，按整理後說明需求表。</span></li><li><b>送出並查看推薦</b><span>說明 2 家廠商的分數與理由。這一步會新增一筆案件。</span></li><li><b>切換到已有報價的案件</b><span>按「AI 解說報價」，說明比較表與待確認問題。</span></li></ol>
+<div class="box"><p><b>注意：</b>Claude 只在 claude.ai 版本可用。本機版的按鈕會顯示「整理需求」，結果標示「規則整理（未使用 AI）」。廠商推薦在本機可以正常使用訓練模型。</p></div>
+<h3>一分鐘說明稿</h3>
+<div class="quote"><p>綠媒把 AI 用在三個關鍵步驟。</p><p>第一步，工廠用平常的話描述問題，AI 整理成標準需求表，工廠確認後才送出。</p><p>第二步，我們訓練的模型依需求排序廠商，推薦 2 家並附上理由。</p><p>第三步，廠商直接貼上原本的報價單，AI 整理成同一張比較表，並列出該問的問題。</p><p>補助和回本時間都用公式計算，不讓 AI 猜數字。最後選哪一家，由工廠決定。</p></div>
+</section></body></html>

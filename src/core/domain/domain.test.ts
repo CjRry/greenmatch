@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { seedData } from '../../data/seed'
 import type { CarbonInventory, Case, Company, Factory, Need, Review, Vendor } from '../types'
 import { emptyInventory, summarizeInventory } from './carbon'
-import { DEFAULT_WEIGHTS, rankVendors, sameIndustrySummary, vendorIndustryExperience } from './matching'
+import { DEFAULT_WEIGHTS, FACTOR_KEYS, SURVEY_VOTES, formatWeightPct, rankVendors, sameIndustrySummary, vendorIndustryExperience } from './matching'
 import { vendorStats } from './vendorStats'
 
 const seed = seedData()
@@ -48,7 +48,7 @@ describe('rankVendors', () => {
       expect(r.score).toBeGreaterThan(0)
       expect(r.score).toBeLessThanOrEqual(100)
     }
-    expect(recs[0].score).toBeGreaterThanOrEqual(recs[1].score)
+    expect(recs[0].model!.score).toBeGreaterThanOrEqual(recs[1].model!.score)
   })
 
   it('weights sum to 1 and every factor is between 0 and 1', () => {
@@ -74,6 +74,30 @@ describe('rankVendors', () => {
     expect(a).toEqual(b)
     const distanceOnly = rankVendors(need, factory('f02'), companies, reviews, { ...DEFAULT_WEIGHTS, specialty: 0, track: 0, rating: 0, scale: 0, distance: 1 })
     expect(distanceOnly[0].factors.distance.w).toBe(1)
+  })
+
+  it('derives the default weights from the survey votes and shows them without rounding drift', () => {
+    expect(FACTOR_KEYS.map((k) => SURVEY_VOTES[k])).toEqual([5, 4, 3, 2, 2])
+    expect(FACTOR_KEYS.map((k) => formatWeightPct(DEFAULT_WEIGHTS[k]))).toEqual(['31.25%', '25%', '18.75%', '12.5%', '12.5%'])
+  })
+
+  it('ranks vendors that do the first requested item ahead of higher-scoring ones that do not', () => {
+    const n14 = needs.find((n) => n.id === 'n14')! // 空壓機 + 能源管理
+    const doers = rankVendors(n14, factory('f06'), companies, reviews)
+    expect(doers).toHaveLength(2)
+    for (const r of doers) expect((companies.find((c) => c.id === r.vendorId) as Vendor).vendor.specialties).toContain('air_compressor')
+
+    // v03 only does the second item (能源管理) but outscores v04; it still only fills second place.
+    const pair = companies.filter((c) => c.id === 'v03' || c.id === 'v04')
+    const recs = rankVendors(n14, factory('f06'), pair, reviews)
+    expect(recs.map((r) => [r.vendorId, r.rank])).toEqual([['v04', 1], ['v03', 2]])
+    expect(recs[1].score).toBeGreaterThan(recs[0].score)
+  })
+
+  it('excludes a vendor whose only link to the requested equipment is EMS coverage', () => {
+    const need = { ...needs.find((n) => n.id === 'n10')! } // 空壓機 only
+    const emsOnly = companies.filter((c) => c.id === 'v03') // 照明 + EMS
+    expect(rankVendors(need, factory('f10'), emsOnly, reviews)).toEqual([])
   })
 
   it('returns fewer than 2 when fewer vendors qualify', () => {

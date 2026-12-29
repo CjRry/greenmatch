@@ -1,7 +1,9 @@
 /**
- * Rule-based vendor recommendation from the deck: score = Σ(weight × item score), 5 items,
- * exactly 2 vendors with reasons, no open bidding. Pure and deterministic.
+ * Vendor recommendation: exactly 2 vendors with reasons, no open bidding. Pure and deterministic.
+ * By default the trained model orders vendors and the survey-weighted score (Σ weight × item score) breaks ties;
+ * a factory that sets its own weights is ranked by those weights instead.
  */
+import { IAC_MODEL } from '../../data/iacModel'
 import { cityDistanceKm } from '../constants/geo'
 import { EQUIP_INFO, RELATED_EQUIP, SCALE_SHORT, SPECIALTY_LABEL } from '../constants/equipment'
 import { formatNumber } from '../format'
@@ -20,9 +22,11 @@ import type {
   Specialty,
   Vendor,
 } from '../types'
+import { carryOutChance, decidedOutcomes, vendorRecord } from './recommendModel'
 import { vendorStats } from './vendorStats'
 
-export const FACTOR_KEYS: readonly FactorKey[] = ['specialty', 'distance', 'track', 'rating', 'scale']
+/** Display order follows the weights, heaviest first. */
+export const FACTOR_KEYS: readonly FactorKey[] = ['scale', 'track', 'specialty', 'rating', 'distance']
 
 export const FACTOR_LABEL: Record<FactorKey, string> = {
   specialty: '設備專長符合度',
@@ -32,13 +36,33 @@ export const FACTOR_LABEL: Record<FactorKey, string> = {
   scale: '規模適配',
 }
 
-/** Starting weights (w1–w5). The deck sets them from the survey's 「最重視的推薦依據」 and calibrates later. */
+/**
+ * Survey votes for 「最重要的推薦依據」 (10 factories, up to 3 picks each). Only the five options
+ * that can be judged before any quote exists are scored; 價格合理 (6) is handled at quote comparison
+ * and 回覆速度 (1) was dropped. See the 推薦機制說明 doc.
+ */
+export const SURVEY_VOTES: Record<FactorKey, number> = {
+  scale: 5,
+  track: 4,
+  specialty: 3,
+  rating: 2,
+  distance: 2,
+}
+
+const TOTAL_VOTES = Object.values(SURVEY_VOTES).reduce((a, b) => a + b, 0)
+
+/** Starting weights: each factor's votes ÷ 16. Recalibrate once closed cases accumulate. */
 export const DEFAULT_WEIGHTS: Record<FactorKey, number> = {
-  specialty: 0.35,
-  distance: 0.2,
-  track: 0.2,
-  rating: 0.15,
-  scale: 0.1,
+  scale: SURVEY_VOTES.scale / TOTAL_VOTES,
+  track: SURVEY_VOTES.track / TOTAL_VOTES,
+  specialty: SURVEY_VOTES.specialty / TOTAL_VOTES,
+  rating: SURVEY_VOTES.rating / TOTAL_VOTES,
+  distance: SURVEY_VOTES.distance / TOTAL_VOTES,
+}
+
+/** 0.3125 → 「31.25%」, 0.125 → 「12.5%」 (no rounding, so the five add up to 100%). */
+export function formatWeightPct(w: number): string {
+  return `${Number((w * 100).toFixed(2))}%`
 }
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x))
@@ -209,29 +233,47 @@ interface Scored {
   km: number
   reviewCount: number
   interested: boolean
+  /** The vendor's own specialties include the first requested item. */
+  doesMain: boolean
+  model: Recommendation['model']
 }
 
 /**
  * Rank vendors for a need and return the top 2 (fewer when fewer qualify).
- * Hard filters: vendors only, at least some specialty match, never the factory itself.
- * Ties (score rounded to 0.1) break by: vendor already said 「我有興趣」, higher specialty match,
+ * Hard filters: vendors only, never the factory itself, and at least one requested item matched
+ * exactly or by a related specialty (EMS coverage alone is excluded).
+ * Vendors whose own specialties include the first requested item (the main equipment) rank ahead of
+ * all others; the rest only fill the remaining places. So rank 2 may outscore rank 1.
+ * Within each group the trained model decides: the average over the requested items of (how well the vendor does it ×
+ * the estimated chance that the work gets carried out), rounded to a whole point. Equal points fall back to the
+ * survey-weighted score. Passing `weights` turns the model off and ranks by that score alone.
+ * `personal` (from personalFor) replaces the survey weights with the factory's own and moves vendors it turned down to the
+ * end, so they only show when nobody else is left. It has no effect together with `weights`.
+ * `needs` is required to read vendors' records from `cases`. Remaining ties (score rounded to 0.1) break by: vendor already said 「我有興趣」, higher specialty match,
  * shorter distance, more reviews, then id.
  */
 export function rankVendors(
-  need: Pick<Need, 'form' | 'scale' | 'interestedVendorIds'>,
+  need: Pick<Need, 'form' | 'scale' | 'interestedVendorIds'> & { id?: string },
   factory: Factory,
   companies: readonly Company[],
   reviews: readonly Review[],
-  weights: Record<FactorKey, number> = DEFAULT_WEIGHTS,
+  weights?: Record<FactorKey, number>,
   cases: readonly Case[] = [],
+  needs: readonly Need[] = [],
+  personal?: { weights: Record<FactorKey, number>; dismissed: readonly string[] },
 ): Recommendation[] {
-  const w = normalize(weights)
+  const w = normalize(weights ?? personal?.weights ?? DEFAULT_WEIGHTS)
+  const dismissed = weights ? [] : (personal?.dismissed ?? [])
+  // A case must not count its own result.
+  const outcomes = weights ? [] : decidedOutcomes(cases, needs).filter((o) => o.needId !== need.id)
   const required = requiredSpecialties(need)
   const scored: Scored[] = []
   for (const c of companies) {
     if (c.role !== 'vendor' || c.id === factory.id) continue
     const sp = specialtyFactor(c, required)
-    if (sp.s <= 0) continue
+    // Gate: at least one requested item must be the vendor's own or a related specialty.
+    // EMS coverage alone (0.3) does not count as doing the requested equipment.
+    if (!required.some((r) => affinity(c, r) >= 0.5)) continue
     const di = distanceFactor(c, factory)
     const { sameIndustry, ...tr } = trackFactor(c, factory.factory.industry, companies, cases)
     const ra = ratingFactor(c, reviews)
@@ -244,6 +286,12 @@ export function rankVendors(
       scale: { s: sc.s, w: w.scale, detail: sc.detail },
     }
     const score = 100 * FACTOR_KEYS.reduce((a, k) => a + factors[k].w * factors[k].s, 0)
+
+    const items = required.map((equip) => {
+      const record = vendorRecord(c.id, equip, outcomes)
+      return { equip, fit: affinity(c, equip), chance: carryOutChance(equip, factory.factory.employees, record), decided: record.decided, carriedOut: record.carriedOut }
+    })
+    const model = weights ? null : { score: Math.round((100 * items.reduce((a, x) => a + x.fit * x.chance, 0)) / items.length), items }
 
     // One phrase per factor that clears its bar; the two strongest contributions are kept.
     const phrases: { text: string; weight: number }[] = []
@@ -266,6 +314,10 @@ export function rankVendors(
     else if (di.covered) phrases.push({ text: `服務範圍涵蓋${factory.city}`, weight: w.distance * di.s })
     if (ra.avg != null && ra.avg >= 4.5 && ra.count >= 3) phrases.push({ text: `評價優良（${formatNumber(ra.avg, 1)}★・${ra.count} 則）`, weight: w.rating * ra.s })
     if (sc.s === 1) phrases.push({ text: `熟悉${SCALE_SHORT[need.scale]}工廠`, weight: w.scale * sc.s })
+    const main = items[0]
+    if (main.fit === 1 && main.decided >= IAC_MODEL.minRecord && main.carriedOut * 2 > main.decided) {
+      phrases.push({ text: `${itemLabel(main.equip)}提案 ${main.decided} 件、成交 ${main.carriedOut} 件`, weight: 1 })
+    }
     phrases.sort((a, b) => b.weight - a.weight)
     const reasons = phrases.slice(0, 2).map((p) => p.text)
     if (!reasons.length) reasons.push(sp.detail)
@@ -278,10 +330,16 @@ export function rankVendors(
       km: di.km,
       reviewCount: ra.count,
       interested: need.interestedVendorIds.includes(c.id),
+      doesMain: c.vendor.specialties.includes(required[0]),
+      model,
     })
   }
 
   scored.sort((a, b) => {
+    const out = Number(dismissed.includes(a.vendor.id)) - Number(dismissed.includes(b.vendor.id))
+    if (out) return out
+    if (a.doesMain !== b.doesMain) return a.doesMain ? -1 : 1
+    if (a.model && b.model && a.model.score !== b.model.score) return b.model.score - a.model.score
     const ra = Math.round(a.score * 10)
     const rb = Math.round(b.score * 10)
     if (ra !== rb) return rb - ra
@@ -299,6 +357,7 @@ export function rankVendors(
     factors: x.factors,
     reasons: x.reasons,
     reasonText: x.reasons.join('、'),
+    model: x.model,
   }))
 }
 

@@ -238,6 +238,12 @@ export interface Recommendation {
   reasons: string[]
   /** reasons joined with 「、」, e.g. 「空壓機專長相符、距離近（約 12 公里）」. */
   reasonText: string
+  /** Set when the trained model ordered the vendors, null when the factory's weights did, missing in older results. */
+  model?: {
+    /** 0–100, higher first. For ordering only, not a forecast. */
+    score: number
+    items: { equip: Specialty; chance: number; fit: number; decided: number; carriedOut: number }[]
+  } | null
 }
 
 export type CaseStatus = 'active' | 'completed' | 'cancelled'
@@ -391,6 +397,61 @@ export interface CarbonInventory {
   isDemo?: boolean
 }
 
+export type SearchSource = 'home' | 'vendor_directory' | 'needs_board'
+
+/** One search a viewer ran: the words, the filters and how many results came back. */
+export interface SearchLog {
+  id: string
+  /** The company the viewer was acting as, or null when signed out. */
+  companyId: string | null
+  role: Role | null
+  source: SearchSource
+  query: string
+  /** Only filters in use, e.g. { specialty: ['hvac'], city: ['台南市'] }. */
+  filters: Record<string, string[]>
+  resultCount: number
+  at: ISO
+}
+
+/** One tap on a recommended vendor. One per case and vendor; a new tap replaces it, undo removes it. */
+export interface RecommendFeedback {
+  /** `<caseId>-<vendorId>` */
+  id: string
+  factoryId: string
+  caseId: string
+  vendorId: string
+  fits: boolean
+  /** Why it does not fit; null for 「適合」 and 「其他原因」. */
+  reason: FactorKey | null
+  /** Votes added to the survey votes, fixed at the time of the tap. */
+  votes: Record<FactorKey, number>
+  at: ISO
+}
+
+/** Why a vendor was turned down or picked. Price only applies once there are quotes. */
+export type ChoiceReason = FactorKey | 'price' | 'other'
+
+/** One decision a factory made about recommended vendors, with what it saw at that moment. Append-only; ranking never reads it. */
+export interface RecommendChoice {
+  id: string
+  at: ISO
+  caseId: string
+  factoryId: string
+  /** `invite` asks for a site survey; `select` picks the vendor to sign with; `undo` takes back a fits/unfit tap. */
+  action: 'fits' | 'unfit' | 'undo' | 'invite' | 'select'
+  /** How the shown order was made: the trained model, or weights the factory chose. */
+  ranking: 'model' | 'weights'
+  weights: Record<FactorKey, number> | null
+  shown: { vendorId: string; rank: number; score: number; modelScore: number | null; factors: Record<FactorKey, number> }[]
+  /** Vendors that could be picked. */
+  options: string[]
+  /** Vendors the action was about; both when both are invited. */
+  vendorIds: string[]
+  reason: ChoiceReason | null
+  /** Made on a demo case, so it must not be used for training. */
+  isDemo: boolean
+}
+
 export type Collections = {
   companies: Company
   needs: Need
@@ -400,6 +461,9 @@ export type Collections = {
   quoteComparisons: QuoteComparison
   reviews: Review
   carbon: CarbonInventory
+  searchLogs: SearchLog
+  recommendFeedback: RecommendFeedback
+  recommendChoices: RecommendChoice
 }
 export type Col = keyof Collections
 export const COLLECTIONS: readonly Col[] = [
@@ -411,6 +475,9 @@ export const COLLECTIONS: readonly Col[] = [
   'quoteComparisons',
   'reviews',
   'carbon',
+  'searchLogs',
+  'recommendFeedback',
+  'recommendChoices',
 ]
 
 export type DeepPartial<T> = T extends readonly (infer _U)[]

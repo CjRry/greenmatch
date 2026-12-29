@@ -7,6 +7,7 @@ import { sameIndustrySummary } from '../../../core/domain/matching'
 import { vendorStats } from '../../../core/domain/vendorStats'
 import { paths } from '../../../core/paths'
 import { useSession } from '../../../core/session'
+import { useSearchLog } from '../../../core/searchLog'
 import { useCollection } from '../../../core/store/StoreProvider'
 import type { PublicVendor, ScaleTier, Specialty } from '../../../core/types'
 import {
@@ -68,6 +69,12 @@ export default function VendorDirectory() {
     [vendors, reviews, f, companies, cases],
   )
   const shownPublic = useMemo(() => filterPublicVendors(PUBLIC_VENDORS, f), [f])
+  useSearchLog({
+    source: 'vendor_directory',
+    query: f.q,
+    filters: { specialty: f.specialty, industry: f.industry, region: f.region, city: f.city, scale: f.scale, sort: f.sort === EMPTY_VENDOR_FILTER.sort ? '' : f.sort },
+    resultCount: shown.length + shownPublic.length,
+  })
   const activeSelectCount = [f.specialty, f.industry, f.region || f.city, f.scale].filter(Boolean).length
   const filtered = !!f.specialty || !!f.industry || !!f.region || !!f.city || !!f.scale || !!f.q.trim()
   const clear = () => setF({ ...EMPTY_VENDOR_FILTER, sort: f.sort })
@@ -257,7 +264,7 @@ export default function VendorDirectory() {
                   </Button>
                 ) : null}
               </p>
-              <label className="flex items-center gap-2 text-sm text-ink-soft">
+              <label className="flex items-center gap-2 text-sm whitespace-nowrap text-ink-soft">
                 排序
                 <Select className="w-auto" value={f.sort} onChange={(e) => setF({ ...f, sort: e.target.value as VendorSort })}>
                   <option value="rating">評價高到低</option>

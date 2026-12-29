@@ -2,7 +2,8 @@ import { useState, type ReactNode } from 'react'
 import { CalendarClock, CheckCircle2, ClipboardCheck, FilePenLine, HardHat, Search, Sparkles, Star } from 'lucide-react'
 import { formatDateTime } from '../../../core/format'
 import { paths } from '../../../core/paths'
-import type { Case, Company, Review, UsagePoint } from '../../../core/types'
+import { useRecordChoice } from '../../../core/recommendLog'
+import type { Case, ChoiceReason, Company, Review, UsagePoint } from '../../../core/types'
 import { Button, ButtonLink, ConfirmDialog, Field, Select, TextArea, TextInput, cx } from '../../../ui'
 import { whyNot, type Actor, type ActionType, type CaseAction } from '../lib/transitions'
 
@@ -144,8 +145,20 @@ function SurveyActions(p: ActionsProps) {
   )
 }
 
+const PICK_REASONS: readonly { key: ChoiceReason; label: string }[] = [
+  { key: 'price', label: '價格合理' },
+  { key: 'scale', label: '熟悉我們的規模' },
+  { key: 'track', label: '實績較好' },
+  { key: 'specialty', label: '專長相符' },
+  { key: 'rating', label: '評價較好' },
+  { key: 'distance', label: '距離較近' },
+  { key: 'other', label: '其他原因' },
+]
+
 function QuoteActions(p: ActionsProps) {
+  const recordChoice = useRecordChoice()
   const [pick, setPick] = useState('')
+  const [reason, setReason] = useState<ChoiceReason | ''>('')
   const [confirm, setConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
   const isFactory = p.actor?.role === 'factory' && p.actor.id === p.c.factoryId
@@ -174,7 +187,7 @@ function QuoteActions(p: ActionsProps) {
           <div className="flex flex-col gap-2 border-t border-line pt-3">
             <Field label="選擇廠商並進入簽約" hint="只能從已提交報價的廠商中選擇。">
               {(f) => (
-                <Select {...f} value={pick} onChange={(e) => setPick(e.target.value)} disabled={!p.quotedVendorIds.length}>
+                <Select {...f} value={pick} onChange={(e) => { setPick(e.target.value); setReason('') }} disabled={!p.quotedVendorIds.length}>
                   <option value="">請選擇廠商</option>
                   {p.quotedVendorIds.map((id) => (
                     <option key={id} value={id}>
@@ -184,6 +197,20 @@ function QuoteActions(p: ActionsProps) {
                 </Select>
               )}
             </Field>
+            {pick ? (
+              <Field label="最主要的原因（選填）">
+                {(f) => (
+                  <Select {...f} value={reason} onChange={(e) => setReason(e.target.value as ChoiceReason | '')}>
+                    <option value="">不填寫</option>
+                    {PICK_REASONS.map((r) => (
+                      <option key={r.key} value={r.key}>
+                        {r.label}
+                      </option>
+                    ))}
+                  </Select>
+                )}
+              </Field>
+            ) : null}
             <Button disabled={!!selectOff} onClick={() => setConfirm(true)} className="w-fit">
               選擇廠商並進入簽約
             </Button>
@@ -199,6 +226,7 @@ function QuoteActions(p: ActionsProps) {
             onConfirm={async () => {
               setBusy(true)
               const ok = await p.run({ type: 'select_vendor', vendorId: pick })
+              if (ok) void recordChoice({ c: p.c, action: 'select', recs: p.c.recommendations, options: p.quotedVendorIds, vendorIds: [pick], reason: reason || null })
               setBusy(false)
               if (ok) setConfirm(false)
             }}

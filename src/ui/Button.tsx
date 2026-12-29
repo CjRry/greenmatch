@@ -6,20 +6,20 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'navy
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-sm font-medium whitespace-nowrap transition-colors select-none disabled:opacity-50 disabled:pointer-events-none'
+  'inline-flex items-center justify-center gap-2 rounded-sm font-bold tracking-[0.02em] whitespace-nowrap transition-colors select-none disabled:opacity-50 disabled:pointer-events-none'
 
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-brand text-on-brand hover:bg-brand-strong',
-  secondary: 'bg-surface text-ink border border-line-strong hover:bg-sunken',
+  primary: 'bg-brand-strong text-on-brand hover:bg-navy hover:text-on-navy',
+  secondary: 'border border-brand-strong bg-surface text-brand-strong hover:bg-brand-strong hover:text-on-brand',
   ghost: 'text-ink-soft hover:bg-sunken hover:text-ink',
   danger: 'bg-danger text-surface hover:opacity-90',
   navy: 'bg-navy text-on-navy hover:bg-navy-strong',
 }
 
 const sizes: Record<ButtonSize, string> = {
-  sm: 'h-8 px-3 text-sm',
-  md: 'h-10 px-4 text-[15px]',
-  lg: 'h-12 px-6 text-base',
+  sm: 'h-9 px-4 text-sm',
+  md: 'h-11 px-5 text-[15px]',
+  lg: 'h-14 px-8 text-base',
 }
 
 export function buttonClass(variant: ButtonVariant = 'primary', size: ButtonSize = 'md', extra?: string): string {

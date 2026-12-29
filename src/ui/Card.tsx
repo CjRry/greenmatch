@@ -9,7 +9,7 @@ export function Card({
   ...rest
 }: HTMLAttributes<HTMLDivElement> & { padded?: boolean; children: ReactNode }) {
   return (
-    <div className={cx('min-w-0 max-w-full rounded-md border border-line bg-surface', padded && 'p-4 sm:p-5', className)} {...rest}>
+    <div className={cx('min-w-0 max-w-full rounded-md border border-line bg-surface', padded && 'p-5 sm:p-6', className)} {...rest}>
       {children}
     </div>
   )
@@ -20,8 +20,8 @@ export function SectionTitle({ title, hint, action, className }: { title: ReactN
   return (
     <div className={cx('flex flex-wrap items-end justify-between gap-x-4 gap-y-1', className)}>
       <div className="min-w-0">
-        <h2 className="font-display text-lg font-bold text-ink">{title}</h2>
-        {hint ? <p className="text-sm text-muted">{hint}</p> : null}
+        <h2 className="font-display text-xl font-bold text-ink sm:text-2xl">{title}</h2>
+        {hint ? <p className="mt-1.5 max-w-3xl text-sm text-muted">{hint}</p> : null}
       </div>
       {action}
     </div>

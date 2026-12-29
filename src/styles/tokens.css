@@ -1,13 +1,13 @@
 /*
- * 綠媒 GreenMatch design tokens.
- * Layout concept: a B2B work tool that reads like an energy meter panel. Calm neutral ground,
- * deck green for action and progress, deck navy for structure and data, mono numerals for kWh and tCO2e.
+ * 綠媒 GreenMatch design tokens, editorial edition.
+ * Same brand green and navy as the original site, on a white page with square corners, serif headlines and
+ * full-width pictures. --gm-sc-* colors belong to the drawn scenes; --gm-night is the footer and dark bands.
  * Every color lives here. Components use the Tailwind names mapped in index.css, never raw hex.
  */
 :root {
-  --gm-canvas: #f4f7f5;
+  --gm-canvas: #ffffff;
   --gm-surface: #ffffff;
-  --gm-sunken: #ebf0ed;
+  --gm-sunken: #f1f5f2;
   --gm-line: #d8e1dc;
   --gm-line-strong: #b9c7c0;
   --gm-ink: #13241d;
@@ -34,6 +34,13 @@
   --gm-focus: #2e9e6a;
   --gm-shadow: 0 1px 2px rgb(19 36 29 / 0.06), 0 4px 16px rgb(19 36 29 / 0.06);
   --gm-overlay: rgb(10 20 16 / 0.45);
+  --gm-night: #13241d;
+  --gm-on-night: #ffffff;
+  --gm-on-night-soft: #c3d1ca;
+  --gm-night-line: #3a4d44;
+  --gm-band: #1f7f52;
+  --gm-band-strong: #17633f;
+  --gm-scrim: rgb(13 30 24 / 0.58);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -67,6 +74,13 @@
     --gm-focus: #5fd29c;
     --gm-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 16px rgb(0 0 0 / 0.3);
     --gm-overlay: rgb(0 0 0 / 0.6);
+  --gm-night: #08100d;
+  --gm-on-night: #ffffff;
+  --gm-on-night-soft: #c3d1ca;
+  --gm-night-line: #2c3d35;
+  --gm-band: #17573c;
+  --gm-band-strong: #104330;
+  --gm-scrim: rgb(5 12 9 / 0.55);
     color-scheme: dark;
   }
 }
@@ -101,5 +115,29 @@
   --gm-focus: #5fd29c;
   --gm-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 16px rgb(0 0 0 / 0.3);
   --gm-overlay: rgb(0 0 0 / 0.6);
+  --gm-night: #08100d;
+  --gm-on-night: #ffffff;
+  --gm-on-night-soft: #c3d1ca;
+  --gm-night-line: #2c3d35;
+  --gm-band: #17573c;
+  --gm-band-strong: #104330;
+  --gm-scrim: rgb(5 12 9 / 0.55);
   color-scheme: dark;
+}
+
+/* Text on a scene or a dark band: the same component classes, light inks. */
+@media screen {
+.on-dark {
+  --gm-ink: #ffffff;
+  --gm-ink-soft: #eef4f1;
+  --gm-muted: #dbe6e0;
+  --gm-line: rgb(255 255 255 / 0.35);
+  --gm-line-strong: rgb(255 255 255 / 0.7);
+  --gm-brand-strong: #ffffff;
+  --gm-brand-soft: transparent;
+  --gm-navy: #ffffff;
+  --gm-navy-soft: transparent;
+  --gm-focus: #ffffff;
+  color: #ffffff;
+}
 }

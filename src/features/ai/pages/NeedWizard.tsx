@@ -5,6 +5,7 @@ import { askJson, aiAvailable } from '../../../core/ai/askJson'
 import { EQUIP_INFO, EQUIPS, SPECIALTIES, SPECIALTY_LABEL } from '../../../core/constants/equipment'
 import { buildFactoryFactPatch } from '../../../core/domain/factoryFacts'
 import { rankVendors } from '../../../core/domain/matching'
+import { personalFor } from '../../../core/domain/personalWeights'
 import { nowIso } from '../../../core/format'
 import { paths } from '../../../core/paths'
 import { useSession } from '../../../core/session'
@@ -89,6 +90,9 @@ export default function NeedWizard() {
   const store = useStore()
   const companies = useCollection('companies')
   const reviews = useCollection('reviews')
+  const feedback = useCollection('recommendFeedback')
+  const cases = useCollection('cases')
+  const needs = useCollection('needs')
   const navigate = useNavigate()
   const toast = useToast()
 
@@ -274,7 +278,7 @@ export default function NeedWizard() {
         updatedAt: now,
         isDemo: false,
       }
-      const recommendations = rankVendors(need, factory, companies, reviews)
+      const recommendations = rankVendors(need, factory, companies, reviews, undefined, cases ?? [], needs ?? [], personalFor(feedback ?? [], factory.id, null))
       await store.set('needs', need)
       if (syncToFactory && !readOnly) {
         const equipItems = form.items.filter((it) => it.equip !== 'carbon_consulting')

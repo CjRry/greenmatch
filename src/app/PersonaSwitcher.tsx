@@ -39,7 +39,7 @@ export function PersonaSwitcher() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="flex max-w-[10.5rem] min-w-0 items-center gap-2 rounded-sm border border-line px-2 py-1 text-left hover:bg-sunken sm:max-w-[16rem]"
+          className="flex max-w-[10.5rem] min-w-0 items-center gap-2 h-11 rounded-sm border border-line-strong px-2 text-left hover:bg-sunken sm:max-w-[16rem]"
           aria-label={`目前身分：${company.name}，切換身分`}
         >
           <CompanyAvatar name={company.name} id={company.id} size="sm" />
@@ -50,7 +50,7 @@ export function PersonaSwitcher() {
           <ChevronDown className="size-4 shrink-0 text-muted" aria-hidden />
         </button>
       ) : (
-        <Button size="sm" onClick={() => setOpen(true)}>
+        <Button variant="secondary" onClick={() => setOpen(true)}>
           示範登入
         </Button>
       )}

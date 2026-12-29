@@ -7,7 +7,7 @@ import { paths } from '../../../core/paths'
 import { useCollection } from '../../../core/store/StoreProvider'
 import type { ReactNode } from 'react'
 import type { Vendor } from '../../../core/types'
-import { Badge, ButtonLink, Card, CompanyAvatar, DemoBadge, EmptyState, RatingStars, SavingGauge, ScoreBar, Skeleton, cx } from '../../../ui'
+import { Badge, ButtonLink, DemoBadge, EmptyState, PageHeader, RatingStars, SavingGauge, ScoreBar, Skeleton, cx } from '../../../ui'
 import { buildCollections } from '../lib/collections'
 import { needsForVendor, profileCompleteness, savingBenchmark, stageTag, vendorPerformance, vendorTodos, vendorWaiting } from '../lib/vendorHome'
 
@@ -57,22 +57,16 @@ export function VendorHome({ vendor }: { vendor: Vendor }) {
   }, [companies, reviews, cases, quotes, needs, vendor])
 
   const header = (
-    <Card className="flex flex-wrap items-center gap-3">
-      <CompanyAvatar name={vendor.name} id={vendor.id} size="lg" />
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="font-display text-xl font-extrabold text-ink sm:text-2xl">廠商工作台</h1>
+    <PageHeader
+      title="廠商工作台"
+      eyebrow={
+        <span className="inline-flex flex-wrap items-center justify-center gap-2">
+          {vendor.name}
           {vendor.isDemo ? <DemoBadge /> : null}
-        </div>
-        <p className="text-sm text-ink-soft [overflow-wrap:anywhere]">{vendor.name}</p>
-        {data ? (
-          <p className="mt-1 text-sm text-ink-soft">
-            <span className="tabular font-mono font-semibold text-ink">{data.todos.length}</span> 件輪到你處理・
-            <span className="tabular font-mono font-semibold text-ink">{data.waiting}</span> 件等工廠回覆
-          </p>
-        ) : null}
-      </div>
-    </Card>
+        </span>
+      }
+      description={data ? `${data.todos.length} 件輪到你處理・${data.waiting} 件等工廠回覆` : undefined}
+    />
   )
 
   if (!data) {

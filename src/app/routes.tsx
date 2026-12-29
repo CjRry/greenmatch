@@ -17,6 +17,9 @@ import CaseCenter from './CaseCenter'
 import PublicCases from './PublicCases'
 import BillCheckup from './BillCheckup'
 import { AboutPage, MethodologyPage } from './TrustPages'
+import HowItWorks from './HowItWorks'
+import Faq from './Faq'
+import Regions from '../features/market/pages/Regions'
 import QuoteSubmit from '../features/workspace/pages/QuoteSubmit'
 import NeedWizard from '../features/ai/pages/NeedWizard'
 import MatchResult from '../features/ai/pages/MatchResult'
@@ -58,6 +61,9 @@ export const routes: RouteObject[] = [
       { path: '/public-cases', element: <PublicCases /> },
       { path: '/about', element: <AboutPage /> },
       { path: '/methodology', element: <MethodologyPage /> },
+      { path: '/how-it-works', element: <HowItWorks /> },
+      { path: '/faq', element: <Faq /> },
+      { path: '/regions', element: <Regions /> },
       { path: '*', element: <NotFound /> },
     ],
   },

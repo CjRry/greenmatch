@@ -53,8 +53,8 @@ export function Tabs<K extends string>({
                         : 'border-line bg-surface text-ink-soft hover:text-ink',
                     )
                   : cx(
-                      '-mb-px border-b-2 px-3 py-2.5',
-                      active ? 'border-brand font-bold text-ink' : 'border-transparent text-muted hover:text-ink',
+                      '-mb-px border-b-4 px-4 py-3.5 font-bold',
+                      active ? 'border-brand-strong text-brand-strong' : 'border-transparent text-ink-soft hover:text-brand-strong',
                     ),
               )}
             >

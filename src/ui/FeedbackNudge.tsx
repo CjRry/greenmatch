@@ -42,7 +42,8 @@ export function FeedbackNudge({
   if (!visible) return null
 
   return (
-    <Card className="flex flex-col gap-3 border-brand bg-brand-soft sm:flex-row sm:items-center sm:justify-between">
+    <Card className="@container">
+      <div className="flex flex-col gap-4 @xl:flex-row @xl:items-center @xl:justify-between">
       <div className="flex min-w-0 flex-1 items-start gap-2.5">
         <MessageSquareHeart className="mt-0.5 size-5 shrink-0 text-brand-strong" aria-hidden />
         <div className="min-w-0">
@@ -70,6 +71,7 @@ export function FeedbackNudge({
         >
           <X className="size-4" aria-hidden />
         </button>
+      </div>
       </div>
     </Card>
   )

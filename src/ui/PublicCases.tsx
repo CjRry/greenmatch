@@ -224,8 +224,8 @@ export function PublicCaseBacktestTable({ cases, summary = summarizeBacktest(cas
       />
     )
   const rowOf = new Map(summary.rows.map((r) => [r.caseId, r]))
-  const th = 'px-3 py-2 text-left text-xs font-medium text-muted whitespace-nowrap'
-  const td = 'px-3 py-2 align-top'
+  const th = 'px-2 py-3 text-left align-bottom text-xs font-medium text-muted'
+  const td = 'px-2 py-3 align-top'
   const num = 'tabular font-mono whitespace-nowrap text-ink'
   return (
     <ScrollX className="rounded-md border border-line bg-surface">
@@ -250,7 +250,7 @@ export function PublicCaseBacktestTable({ cases, summary = summarizeBacktest(cas
             const r = rowOf.get(c.id)
             return (
               <tr key={c.id} className="border-b border-line last:border-b-0">
-                <th scope="row" className={cx(td, 'min-w-[14rem] text-left font-normal')}>
+                <th scope="row" className={cx(td, 'min-w-[12rem] text-left font-normal')}>
                   <span className="block font-medium text-ink">{c.title}</span>
                   <span className="block text-xs text-muted">
                     {c.industry}・{EQUIP_INFO[c.equip].label}
@@ -278,7 +278,7 @@ export function PublicCaseBacktestTable({ cases, summary = summarizeBacktest(cas
                   {r?.platformNetPaybackYears != null ? <span className="block text-xs text-muted">扣補助 {years(r.platformNetPaybackYears)}</span> : null}
                 </td>
                 <td className={cx(td, num)}>{signed(r?.errorYears ?? null)}</td>
-                <td className={cx(td, 'min-w-[12rem]')}>
+                <td className={cx(td, 'min-w-[10rem]')}>
                   <SourceLink c={c} />
                   <span className="mt-0.5 block text-xs text-muted">{c.source.section}</span>
                   <span className="block text-xs text-muted">{c.source.checkedDate} 核對</span>

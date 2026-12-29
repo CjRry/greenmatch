@@ -4,6 +4,7 @@ import { REGIONS, type Region } from '../../../core/constants/geo'
 import { SCALE_SHORT, SPECIALTIES, SPECIALTY_LABEL } from '../../../core/constants/equipment'
 import { paths } from '../../../core/paths'
 import { useSession } from '../../../core/session'
+import { useSearchLog } from '../../../core/searchLog'
 import { useCollection } from '../../../core/store/StoreProvider'
 import type { ScaleTier, Specialty } from '../../../core/types'
 import { Button, ButtonLink, ChipGroup, EmptyState, PageHeader, Select, SkeletonList, Tabs, TextInput } from '../../../ui'
@@ -27,6 +28,8 @@ export default function NeedsBoard() {
     const list = filterNeeds(open, names, f)
     return vendor && sort === 'fit' ? sortByFit(list, vendor) : list
   }, [open, names, f, vendor, sort])
+
+  useSearchLog({ source: 'needs_board', query: f.q, filters: { equips: f.equips, region: f.region, scale: f.scale, sort: sort === 'latest' ? '' : sort }, resultCount: shown.length })
 
   const filtered = f.equips.length > 0 || !!f.region || !!f.scale || !!f.q.trim()
 

@@ -10,6 +10,7 @@ import { paths } from '../core/paths'
 import type { Specialty, Vendor } from '../core/types'
 import { DemoBadge } from './Badge'
 import { RatingStars, companyMonogram, companyToneFamily } from './Domain'
+import { EquipmentScene } from './Scene'
 import { cx } from './cx'
 
 const SPECIALTY_ICON: Record<Specialty, LucideIcon> = {
@@ -105,9 +106,9 @@ export function SavingGauge({ pct, className, scale = false }: { pct: number | n
   )
 }
 
-/** A whole-card link: soft lift and shadow on hover (200 ms, transform only), pressed state, visible focus. */
+/** A whole-card link: flat, square, green edge on hover, visible focus. */
 const INTERACTIVE_CARD =
-  'group flex h-full flex-col overflow-hidden rounded-md border border-line bg-surface transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-brand hover:shadow-[var(--gm-shadow)] active:translate-y-0 active:scale-[0.99] motion-reduce:hover:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand'
+  'group flex h-full flex-col overflow-hidden rounded-md border border-line bg-surface transition-colors duration-200 ease-out hover:border-brand-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand'
 
 /**
  * Horizontal row of filter chips: one line that scrolls sideways on phones instead of wrapping into
@@ -151,24 +152,36 @@ export function FilterChips<K extends string>({
   )
 }
 
+/** Which photo each case in a list uses (see EquipmentScene's `pick`): cases of the same machine get different ones. */
+export function photoPicks(equips: readonly Specialty[]): number[] {
+  const seen = new Map<Specialty, number>()
+  return equips.map((e) => {
+    const n = seen.get(e) ?? 0
+    seen.set(e, n + 1)
+    return n
+  })
+}
+
 /** One install as a gallery item. */
-export function InstallCard({ install, vendorName, isDemo }: { install: VendorInstall; vendorName: string; isDemo?: boolean }) {
+export function InstallCard({ install, vendorName, isDemo, pick }: { install: VendorInstall; vendorName: string; isDemo?: boolean; pick?: number }) {
   return (
-    <Link to={paths.vendorInstall(install.vendorId, install.id)} className={INTERACTIVE_CARD}>
-      <div className="relative aspect-[4/3]">
-        <VendorEmblem name={vendorName} id={install.vendorId} />
+    <Link to={paths.vendorInstall(install.vendorId, install.id)} state={{ photoPick: pick }} className={INTERACTIVE_CARD}>
+      <div className="relative aspect-[4/3] overflow-hidden">
+        <div className="size-full transition-transform duration-500 ease-out group-hover:scale-[1.04]">
+          <EquipmentScene equip={install.equip} pick={pick} />
+        </div>
         <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-sm bg-surface/90 px-1.5 py-0.5 text-xs font-medium text-ink-soft">
-          <SpecialtyIcon equip={install.equip} className="size-3.5" />
+          <SpecialtyIcon equip={install.equip} className="size-3.5 max-sm:hidden" />
           {SPECIALTY_LABEL[install.equip]}
         </span>
         {isDemo ? <DemoBadge className="absolute top-2 right-2 bg-surface/90" /> : null}
       </div>
-      <div className="flex flex-1 flex-col gap-1 p-3">
+      <div className="flex flex-1 flex-col gap-1 p-4">
         <span className="truncate text-xs text-muted">{vendorName}</span>
-        <span className="line-clamp-2 text-sm font-bold text-ink group-hover:text-brand-strong">{install.title}</span>
-        <div className="mt-auto flex items-end justify-between gap-2 pt-2">
+        <span className="line-clamp-2 font-display text-lg leading-snug font-bold text-ink group-hover:text-brand-strong">{install.title}</span>
+        <div className="mt-auto flex items-end justify-between gap-2 pt-2 whitespace-nowrap">
           <div className="flex items-end gap-1.5">
-            <SavingGauge pct={install.savingPct} className="w-12 shrink-0" />
+            <SavingGauge pct={install.savingPct} className="w-12 shrink-0 max-sm:hidden" />
             <div className="flex flex-col">
               <span className="text-xs text-muted">節電</span>
               <span className="tabular font-mono text-sm font-semibold text-brand-strong">{install.savingPct != null ? `${install.savingPct}%` : '—'}</span>
@@ -184,25 +197,39 @@ export function InstallCard({ install, vendorName, isDemo }: { install: VendorIn
   )
 }
 
-/** A vendor as a collection card: its emblem, then name and stats. */
+/** The machine that stands for a vendor. */
+export function collectionEquip(vendor: Vendor, stats: CollectionStats): Specialty {
+  return stats.topEquips[0] ?? vendor.vendor.specialties[0] ?? 'ems'
+}
+
+/** A vendor as a collection card: a photo of its main machine with its seal, then name and stats. */
 export function VendorCollectionCard({
   vendor,
   stats,
   rating,
+  pick,
 }: {
   vendor: Vendor
   stats: CollectionStats
   rating: { avg: number | null; count: number }
+  pick?: number
 }) {
   return (
     <Link to={paths.vendor(vendor.id)} className={INTERACTIVE_CARD}>
-      <div className="relative h-28">
-        <VendorEmblem name={vendor.name} id={vendor.id} size="sm" />
+      <div className="relative">
+        <div className="aspect-[16/9] overflow-hidden">
+          <div className="size-full transition-transform duration-500 ease-out group-hover:scale-[1.04]">
+            <EquipmentScene equip={collectionEquip(vendor, stats)} pick={pick} />
+          </div>
+        </div>
+        <div className="absolute -bottom-6 left-4 size-20 border border-line">
+          <VendorEmblem name={vendor.name} id={vendor.id} size="sm" />
+        </div>
         {vendor.isDemo ? <DemoBadge className="absolute top-2 right-2 bg-surface/90" /> : null}
       </div>
-      <div className="flex flex-1 flex-col gap-3 p-3">
+      <div className="flex flex-1 flex-col gap-4 p-5 pt-9">
         <div className="min-w-0">
-          <p className="font-display font-bold text-ink [overflow-wrap:anywhere] group-hover:text-brand-strong">{vendor.name}</p>
+          <p className="font-display text-lg font-bold text-ink [overflow-wrap:anywhere] group-hover:text-brand-strong">{vendor.name}</p>
           <p className="mt-0.5 line-clamp-1 text-xs text-muted">{vendor.vendor.tagline}</p>
         </div>
         <dl className="mt-auto grid grid-cols-3 gap-2 border-t border-line pt-2.5">

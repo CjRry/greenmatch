@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 import { SearchX, Sparkles } from 'lucide-react'
 import { SPECIALTY_LABEL } from '../../../core/constants/equipment'
 import { stageDeltaDays, traitShare } from '../../../core/domain/installs'
@@ -13,13 +13,14 @@ import {
   CompanyAvatar,
   DemoBadge,
   EmptyState,
+  EquipmentScene,
   InstallCard,
   PageHeader,
   SavingGauge,
   SectionTitle,
   SkeletonList,
   SpecialtyIcon,
-  VendorEmblem,
+  photoPicks,
   cx,
 } from '../../../ui'
 import { collectionFor } from '../lib/collections'
@@ -30,6 +31,8 @@ const STAGE_BORDERS = ['border-chart-1', 'border-chart-2', 'border-chart-3', 'bo
 /** One past install, like an item page: the process fingerprint, its traits, and the 8 stages. */
 export default function InstallDetail() {
   const { id, installId } = useParams()
+  const { state } = useLocation() as { state: { photoPick?: number } | null }
+  const photoPick = state?.photoPick ?? 0
   const company = useDoc('companies', id)
   const reviews = useCollection('reviews')
   const { company: me } = useSession()
@@ -53,27 +56,26 @@ export default function InstallDetail() {
 
   const { vendor, installs, stats } = collection
   const others = installs.filter((i) => i.id !== install.id).slice(0, 4)
+  // Open with the photo the visitor clicked; the other cases of the same machine continue from there.
+  const picks = photoPicks([install.equip, ...others.map((i) => i.equip)])
+    .slice(1)
+    .map((n, k) => (others[k].equip === install.equip ? n + photoPick : n))
   const daysVsMedian = stats.medianDays != null ? install.totalDays - stats.medianDays : null
   const differences = install.steps.filter((s) => s.extra)
 
   return (
     <div className="flex flex-col gap-8">
-      <nav aria-label="麵包屑" className="-my-3 flex flex-wrap items-center gap-1.5 text-sm text-muted">
-        <Link to={paths.home()} className="inline-flex min-h-11 items-center hover:text-ink hover:underline">
-          首頁
-        </Link>
-        <span aria-hidden>/</span>
-        <Link to={paths.vendor(vendor.id)} className="inline-flex min-h-11 max-w-[14rem] items-center hover:text-ink hover:underline">
-          {vendor.name}
-        </Link>
-        <span aria-hidden>/</span>
-        <span className="font-medium text-ink-soft">安裝紀錄</span>
-      </nav>
+      <PageHeader
+        title={install.title}
+        eyebrow="安裝紀錄"
+        description={`業主：${install.industry}・${install.city}・${install.year} 年 ${install.month} 月完成`}
+        breadcrumbs={[{ label: '首頁', to: paths.home() }, { label: vendor.name, to: paths.vendor(vendor.id) }, { label: '安裝紀錄' }]}
+      />
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-start">
         <div className="flex flex-col gap-3">
           <div className="relative aspect-[4/3] overflow-hidden rounded-md border border-line">
-            <VendorEmblem name={vendor.name} id={vendor.id} size="lg" />
+            <EquipmentScene equip={install.equip} pick={photoPick} />
             <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-sm bg-surface px-2 py-1 text-xs font-medium text-ink-soft">
               <SpecialtyIcon equip={install.equip} className="size-3.5" />
               {SPECIALTY_LABEL[install.equip]}
@@ -82,18 +84,12 @@ export default function InstallDetail() {
         </div>
 
         <div className="flex min-w-0 flex-col gap-5">
-          <div className="flex flex-col gap-2">
-            <Link to={paths.vendor(vendor.id)} className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-medium text-brand-strong hover:underline">
+          <div className="flex flex-wrap items-center gap-3">
+            <Link to={paths.vendor(vendor.id)} className="inline-flex min-h-11 w-fit items-center gap-2 text-sm font-bold text-brand-strong hover:underline">
               <CompanyAvatar name={vendor.name} id={vendor.id} size="sm" />
               {vendor.name}
             </Link>
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-display text-2xl font-extrabold text-ink sm:text-3xl">{install.title}</h1>
-              {vendor.isDemo ? <DemoBadge /> : null}
-            </div>
-            <p className="text-sm text-muted">
-              業主：{install.industry}・{install.city}・{install.year} 年 {install.month} 月完成
-            </p>
+            {vendor.isDemo ? <DemoBadge /> : null}
           </div>
 
           <Card className="grid grid-cols-3 gap-3">
@@ -211,10 +207,10 @@ export default function InstallDetail() {
               </Link>
             }
           />
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {others.map((i) => (
+          <ul className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
+            {others.map((i, k) => (
               <li key={i.id}>
-                <InstallCard install={i} vendorName={vendor.name} isDemo={vendor.isDemo} />
+                <InstallCard install={i} vendorName={vendor.name} isDemo={vendor.isDemo} pick={picks[k]} />
               </li>
             ))}
           </ul>

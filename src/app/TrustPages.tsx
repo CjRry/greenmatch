@@ -1,5 +1,6 @@
 import { Award, Calculator, CheckCircle2, Database, ExternalLink, Lock, ShieldCheck, XCircle } from 'lucide-react'
-import { DEFAULT_WEIGHTS, FACTOR_KEYS, FACTOR_LABEL } from '../core/domain/matching'
+import { DEFAULT_WEIGHTS, FACTOR_KEYS, FACTOR_LABEL, SURVEY_VOTES, formatWeightPct } from '../core/domain/matching'
+import { FITS_VOTES, MAX_PERSONAL_VOTES, REASON_VOTES } from '../core/domain/personalWeights'
 import { summarizeBacktest } from '../core/domain/publicCaseBacktest'
 import { formatNumber } from '../core/format'
 import { paths } from '../core/paths'
@@ -14,7 +15,7 @@ import {
   TARIFF_CHECKED_DATE,
   TARIFF_SOURCES,
 } from '../data/taipowerTariffs'
-import { Badge, ButtonLink, Card, PageHeader, SectionTitle } from '../ui'
+import { Badge, ButtonLink, Card, PageHeader, Scene, SectionTitle, cx } from '../ui'
 
 const DOES_LIST = [
   '免費電費單健檢：依台電公告電價與營業規則，算清契約容量、功率因數、分時電價與用電排碳量。',
@@ -35,11 +36,27 @@ export function AboutPage() {
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
-        eyebrow={<Badge tone="brand">關於我們・資料與隱私</Badge>}
-        title="關於綠媒 GreenMatch：我們是誰、做什麼與資料如何保護"
+        eyebrow="關於綠媒"
+        title="關於綠媒 GreenMatch"
         breadcrumbs={[{ label: '首頁', to: paths.home() }, { label: '關於我們與隱私' }]}
         description="中小製造廠在找節能改善方案時，最容易卡在「不知電費單哪裡在多繳錢」、「看不懂廠商報價差異」、「怕聯絡平台後資料被轉售」。這個工具把能先靠公開規則算清的事，做成免登入即可驗證的節能工具。"
       />
+
+      <section className="grid md:grid-cols-2" aria-label="我們想做到的事">
+        {[
+          { title: '我們想做到的', body: '讓工廠找節能廠商，像找工作一樣直覺。', picture: <Scene kind="valley" light="dawn" /> },
+          { title: '我們怎麼做', body: '能靠公開規則算清楚的事，不用登入就能自己查；需要廠商的事，附上理由再推薦。', picture: <Scene kind="solar" /> },
+        ].map((b, i) => (
+          <div key={b.title} className={cx('grid sm:grid-cols-2 md:col-span-2', i === 1 && 'sm:[&>:first-child]:order-2')}>
+            <div className="flex flex-col items-center justify-center gap-4 px-6 py-12 text-center">
+              <h2 className="font-display text-3xl font-bold text-ink">{b.title}</h2>
+              <span className="h-1 w-12 bg-brand" aria-hidden />
+              <p className="max-w-sm text-ink-soft sm:text-lg">{b.body}</p>
+            </div>
+            <div className="aspect-[16/10] overflow-hidden">{b.picture}</div>
+          </div>
+        ))}
+      </section>
 
       <section className="grid gap-4 md:grid-cols-2" aria-label="團隊身分與參賽作品說明">
         <Card className="flex flex-col gap-3">
@@ -65,7 +82,7 @@ export function AboutPage() {
             <li className="flex items-start gap-2">
               <ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand-strong" aria-hidden />
               <span>
-                <strong className="text-ink">資料只存在你的瀏覽器</strong>：你在電費單健檢、工廠數據與報價比較填入的數字，只儲存在你目前使用的瀏覽器本機儲存空間。
+                <strong className="text-ink">資料只存在你的瀏覽器</strong>：你在電費單健檢、工廠數據與報價比較填入的數字，你的搜尋紀錄（關鍵字與篩選條件），以及你對推薦廠商的回饋、選擇與原因，只儲存在你目前使用的瀏覽器本機儲存空間。
               </span>
             </li>
             <li className="flex items-start gap-2">
@@ -113,20 +130,25 @@ export function AboutPage() {
       <section aria-label="推薦排序邏輯說明" className="flex flex-col gap-3">
         <SectionTitle
           title="廠商推薦怎麼排序？"
-          hint="公開名單不排序、不顯示星等；僅在使用者進入流程或使用平台媒合模擬時，依下列公開權重計分（總計 100%）"
+          hint="公開名單不排序、不顯示星等；僅在使用者進入流程或使用平台媒合模擬時，依下列公開規則計分"
         />
         <Card className="flex flex-col gap-3">
           <p className="text-sm text-ink-soft">
-            我們反對黑箱推薦或「誰付錢就排第一」。媒合排序依五項可解釋因子加權計算，且有合作過貴廠同產業的廠商可一鍵獨立篩選：
+            我們反對黑箱推薦或「誰付錢就排第一」。會做需求中第一項設備的廠商優先，再依訓練模型的分數排序；不足 2 家時由其他符合的廠商補上。模型用美國能源部 IAC 計畫的真實節能建議訓練，看的是設備種類、工廠人數，以及廠商過去提案有沒有被執行。模型同分時，再比較下列五項條件，權重依 10 家中小企業的問卷票數換算（該項票數 ÷ 16）。有合作過貴廠同產業的廠商可一鍵獨立篩選：
           </p>
           <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {FACTOR_KEYS.map((k) => (
               <div key={k} className="rounded-sm border border-line bg-sunken px-3 py-2.5">
-                <dt className="text-xs font-medium text-muted">{FACTOR_LABEL[k]}</dt>
-                <dd className="tabular mt-1 font-mono text-lg font-bold text-ink">{Math.round(DEFAULT_WEIGHTS[k] * 100)}%</dd>
+                <dt className="text-xs font-medium text-muted">
+                  {FACTOR_LABEL[k]}・問卷 {SURVEY_VOTES[k]} 票
+                </dt>
+                <dd className="tabular mt-1 font-mono text-lg font-bold text-ink">{formatWeightPct(DEFAULT_WEIGHTS[k])}</dd>
               </div>
             ))}
           </dl>
+          <p className="text-sm text-ink-soft">
+            <strong className="text-ink">依你的回饋調整：</strong>工廠在推薦卡片按「適合」或「不適合」，會換算成票數加進上面的 16 票，再重新算出這家工廠自己的權重。選了不適合的原因，該項加 {REASON_VOTES} 票；按適合，這家勝過另一家的條件合計加 {FITS_VOTES} 票。個人票數最多算 {MAX_PERSONAL_VOTES} 票，避免少數幾次回饋蓋過問卷。被標為不適合的廠商，在該案件會換成下一家。
+          </p>
           <p className="text-xs text-muted">
             備註：公開廠商名錄頁的「真實廠商公開名單（目前 {PUBLIC_VENDORS.length} 家）」僅依設備專長、服務地區與關鍵字篩選，刻意不加評分星等與商業排名。
           </p>

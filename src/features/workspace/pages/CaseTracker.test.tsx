@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { renderPage } from '../../../test/renderPage'
 import { fixtureData } from '../../../test/fixtures'
+import type { RecommendChoice } from '../../../core/types'
 import CaseTracker from './CaseTracker'
 
 const seedCase = (id: string) => fixtureData().cases!.find((c) => c.id === id)!
@@ -15,6 +16,24 @@ describe('CaseTracker', () => {
     expect(screen.getByText(/補助提醒/)).toBeTruthy()
     expect(screen.getByText('活動紀錄')).toBeTruthy()
     expect(screen.getAllByText(/預估/).length).toBeGreaterThanOrEqual(8)
+  })
+
+  it('records which vendor the factory picks and the optional reason', async () => {
+    const c = seedCase('c01')
+    const { store } = renderPage(<CaseTracker />, { path: '/cases/:id', url: '/cases/c01', companyId: c.factoryId })
+    let saved: readonly RecommendChoice[] = []
+    store.subscribe('recommendChoices', (docs) => (saved = docs))
+    const picker = await screen.findByLabelText(/選擇廠商並進入簽約/)
+    expect(screen.queryByLabelText(/最主要的原因/)).toBeNull()
+    fireEvent.change(picker, { target: { value: c.shortlist[1] } })
+    fireEvent.change(screen.getByLabelText(/最主要的原因/), { target: { value: 'price' } })
+    fireEvent.click(screen.getByRole('button', { name: '選擇廠商並進入簽約' }))
+    fireEvent.click(await screen.findByRole('button', { name: '確認並進入簽約' }))
+    await waitFor(() => expect(saved.length).toBe(1))
+    expect(saved[0]).toMatchObject({ caseId: 'c01', action: 'select', vendorIds: [c.shortlist[1]], reason: 'price', isDemo: true })
+    expect([...saved[0].options].sort()).toEqual([...c.shortlist].sort())
+    expect(saved[0].shown.map((s) => s.vendorId)).toEqual(c.recommendations.map((r) => r.vendorId))
+    expect((await store.get('cases', 'c01'))!.selectedVendorId).toBe(c.shortlist[1])
   })
 
   it('shows the finished comparison for c06', async () => {

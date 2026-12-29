@@ -488,9 +488,9 @@ function FactoryFactsCard({
           前往完整編輯
         </Link>
       </div>
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <dl className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 lg:grid-cols-5 [&>div]:flex [&>div]:flex-col [&>div]:justify-between">
         <div>
-          <dt className="flex items-center gap-1.5 text-xs text-muted">
+          <dt className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
             <span>月平均用電</span>
             <FactSourceBadge source={facts.monthlyKwh.source} variant="field" />
           </dt>
@@ -499,7 +499,7 @@ function FactoryFactsCard({
           </dd>
         </div>
         <div>
-          <dt className="flex items-center gap-1.5 text-xs text-muted">
+          <dt className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
             <span>契約容量</span>
             <FactSourceBadge source={facts.contractKw.source} variant="field" />
           </dt>
@@ -508,7 +508,7 @@ function FactoryFactsCard({
           </dd>
         </div>
         <div>
-          <dt className="flex items-center gap-1.5 text-xs text-muted">
+          <dt className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
             <span>平均電價</span>
             <FactSourceBadge source={facts.avgElectricityPriceNtd.source} variant="field" />
           </dt>
@@ -517,14 +517,14 @@ function FactoryFactsCard({
           </dd>
         </div>
         <div>
-          <dt className="flex items-center gap-1.5 text-xs text-muted">
+          <dt className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
             <span>每日運轉（小時／日）</span>
             <FactSourceBadge source={facts.dailyHours.source} variant="field" />
           </dt>
           <dd className="mt-0.5 font-mono text-base font-bold tabular text-ink">{facts.dailyHours.value} 小時</dd>
         </div>
         <div>
-          <dt className="flex items-center gap-1.5 text-xs text-muted">
+          <dt className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
             <span>年運轉天數（天／年）</span>
             <FactSourceBadge source={facts.annualDays.source} variant="field" />
           </dt>

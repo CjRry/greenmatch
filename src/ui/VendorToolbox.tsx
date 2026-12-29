@@ -318,10 +318,10 @@ export function PublicVendorCard({
     <Card className="flex h-full flex-col justify-between gap-3">
       <div className="flex flex-col gap-2.5">
         <div className="flex flex-wrap items-start justify-between gap-2">
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <Building2 className="size-4 shrink-0 text-navy" aria-hidden />
-              <h3 className="font-display text-base font-bold text-ink">{vendor.name}</h3>
+          <div className="min-w-0 grow basis-64">
+            <div className="flex items-start gap-2">
+              <Building2 className="mt-1.5 size-4 shrink-0 text-navy" aria-hidden />
+              <h3 className="font-display text-lg font-bold text-ink">{vendor.name}</h3>
             </div>
             <p className="mt-1 text-xs font-medium text-warn">{PUBLIC_VENDOR_DISCLAIMER}</p>
           </div>
@@ -341,8 +341,8 @@ export function PublicVendorCard({
         </div>
 
         <dl className="grid gap-1.5 rounded-sm bg-sunken px-3 py-2 text-xs text-ink-soft">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <MapPin className="size-3.5 shrink-0 text-muted" aria-hidden />
+          <div className="flex items-start gap-1.5">
+            <MapPin className="mt-1 size-3.5 shrink-0 text-muted" aria-hidden />
             <dt className="sr-only">總部與服務範圍</dt>
             <dd>
               <span className="font-medium text-ink">{vendor.city}</span>・{vendor.serviceRegions}

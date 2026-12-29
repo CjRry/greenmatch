@@ -31,6 +31,12 @@ const URLS = [
   '/bill-checkup',
   '/feedback',
   '/public-cases',
+  '/about',
+  '/methodology',
+  '/how-it-works',
+  '/faq',
+  '/regions',
+  '/regions?city=花蓮縣',
   '/no/such/page',
 ]
 

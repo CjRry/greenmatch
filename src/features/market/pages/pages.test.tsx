@@ -3,7 +3,8 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { resolveFactoryFacts } from '../../../core/domain/factoryFacts'
 import { LocalStore } from '../../../core/store/local'
 import type { Company } from '../../../core/types'
-import { renderPage } from '../../../test/renderPage'
+import { renderApp, renderPage } from '../../../test/renderPage'
+import { routes } from '../../../app/routes'
 import Landing from './Landing'
 import Register from './Register'
 import EditProfile from './EditProfile'
@@ -31,8 +32,11 @@ describe('market pages with seed data', () => {
     expect(screen.getByRole('region', { name: '精選廠商' })).toBeTruthy()
     const ranking = screen.getByRole('region', { name: '熱門節能廠商' })
     expect(within(ranking).getAllByRole('link', { name: /有限公司|工程行/ }).length).toBeGreaterThanOrEqual(9)
-    const latest = screen.getByRole('region', { name: '最新安裝紀錄' })
-    expect(within(latest).getAllByRole('link').filter((a) => a.getAttribute('href')?.includes('/installs/')).length).toBe(8)
+    // One large case and three small ones, each about a different machine.
+    const more = installLinks(screen.getByRole('region', { name: '更多設備的安裝紀錄' }))
+    expect(more).toHaveLength(4)
+    const photos = [...document.querySelectorAll('img')].map((i) => i.getAttribute('src')).filter((s) => s?.includes('equip-'))
+    expect(new Set(photos).size).toBe(photos.length)
     expect(screen.getByRole('link', { name: /案例儲存庫/ }).getAttribute('href')).toBe('/library')
     expect(screen.getByRole('link', { name: '如何使用' }).getAttribute('href')).toBe('/library?tab=howto')
     // Explanations and samples moved to 案例儲存庫.
@@ -295,7 +299,7 @@ describe('market pages with seed data', () => {
     fireEvent.click(screen.getByRole('button', { name: '搜尋廠商' }))
     expect(await screen.findByText('找不到符合的廠商')).toBeTruthy()
     fireEvent.click(screen.getAllByRole('button', { name: '清除篩選' })[0])
-    expect(await screen.findByRole('region', { name: '全部廠商系列' })).toBeTruthy()
+    expect(await screen.findByRole('region', { name: '熱門節能廠商' })).toBeTruthy()
   })
   it('VendorProfile filters installs by equipment', async () => {
     renderPage(<VendorProfile />, { path: '/vendors/:id', url: '/vendors/v01' })
@@ -305,6 +309,17 @@ describe('market pages with seed data', () => {
     const filtered = installLinks(gallery)
     expect(filtered.length).toBeLessThan(total)
     expect(filtered.every((a) => a.textContent?.includes('能源管理系統'))).toBe(true)
+  })
+  it('cases of one machine get different photos, and a case opens with the photo that was clicked', async () => {
+    renderApp(routes, { url: '/?cat=lighting', companyId: null })
+    const cards = installLinks(await screen.findByRole('region', { name: '最新安裝紀錄' }))
+    const src = (el: Element) => el.querySelector('img')!.getAttribute('src')
+    expect(new Set(cards.slice(0, 3).map(src)).size).toBe(3)
+    const second = src(cards[1])
+    fireEvent.click(cards[1])
+    await screen.findByRole('region', { name: '安裝流程' })
+    const main = [...document.querySelectorAll('main img')].map((i) => i.getAttribute('src')).find((s) => s?.includes('equip-'))
+    expect(main).toBe(second)
   })
   it('InstallDetail shows the vendor emblem, traits with shares, and all 8 stages', async () => {
     renderPage(<InstallDetail />, { path: '/vendors/:id/installs/:installId', url: '/vendors/v01/installs/v01-1' })

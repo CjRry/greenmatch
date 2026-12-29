@@ -10,6 +10,7 @@ import { useCollection, useDoc } from '../../../core/store/StoreProvider'
 import type { Specialty } from '../../../core/types'
 import {
   Badge,
+  Breadcrumbs,
   ButtonLink,
   Card,
   DemoBadge,
@@ -18,6 +19,7 @@ import {
   InstallCard,
   PageHeader,
   RatingStars,
+  Scene,
   SectionTitle,
   Select,
   SkeletonList,
@@ -25,6 +27,7 @@ import {
   Tabs,
   VendorSubsidyBadge,
   VendorEmblem,
+  photoPicks,
 } from '../../../ui'
 import { collectionFor } from '../lib/collections'
 import { groupByRegion, isFactory, isVendor } from '../lib/filters'
@@ -86,35 +89,27 @@ export default function VendorProfile() {
           : b.year * 100 + b.month - (a.year * 100 + a.month),
     )
 
+  const picks = photoPicks(visible.map((i) => i.equip))
   const setTab = (t: ProfileTab) => setQuery('tab', t === 'installs' ? '' : t)
 
   return (
     <div className="flex flex-col gap-5">
-      <nav aria-label="麵包屑" className="-my-3 flex flex-wrap items-center gap-1.5 text-sm text-muted">
-        <Link to={paths.home()} className="inline-flex min-h-11 items-center hover:text-ink hover:underline">
-          首頁
-        </Link>
-        <span aria-hidden>/</span>
-        <Link to={paths.vendors()} className="inline-flex min-h-11 items-center hover:text-ink hover:underline">
-          廠商名錄
-        </Link>
-        <span aria-hidden>/</span>
-        <span className="font-medium text-ink-soft">廠商介紹</span>
-      </nav>
-
-      <section className="overflow-hidden rounded-md border border-line bg-surface" aria-label="廠商系列">
-        <div className="h-36 sm:h-52">
-          <VendorEmblem name={company.name} id={company.id} size="lg" />
+      <section className="page-head flex flex-col" aria-label="廠商系列">
+        <div className="bleed h-48 overflow-hidden sm:h-80">
+          <Scene kind="estate" className="object-bottom" />
         </div>
-        <div className="flex flex-col gap-4 p-4 sm:p-5">
+        <div className="relative -mt-10 flex flex-col gap-5 border-b-4 border-brand bg-surface pt-6 pb-6 sm:-mt-28 sm:p-10 sm:pt-16">
+          <div className="size-20 border border-line sm:absolute sm:-top-12 sm:left-10 sm:size-24">
+            <VendorEmblem name={company.name} id={company.id} size="sm" />
+          </div>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="font-display text-2xl font-extrabold text-ink [overflow-wrap:anywhere] sm:text-3xl">{company.name}</h1>
+                <h1 className="font-display text-3xl font-bold text-ink [overflow-wrap:anywhere] sm:text-5xl">{company.name}</h1>
                 {company.isDemo ? <DemoBadge /> : null}
               </div>
-              <p className="mt-1 text-ink-soft">{d.tagline}</p>
-              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+              <p className="mt-2 text-ink-soft sm:text-lg">{d.tagline}</p>
+              <div className="mt-3 flex flex-wrap items-center gap-1.5">
                 {sameIndustry?.hasExperience ? (
                   <Badge tone="brand">
                     {sameIndustry.caseCount > 0 ? `與貴廠同業：${myFactoryIndustry}（${sameIndustry.caseCount} 件實績）` : `曾服務${myFactoryIndustry}同業`}
@@ -143,6 +138,9 @@ export default function VendorProfile() {
               </dd>
             </div>
           </dl>
+        </div>
+        <div className="flex min-h-16 items-center">
+          <Breadcrumbs items={[{ label: '首頁', to: paths.home() }, { label: '廠商名錄', to: paths.vendors() }, { label: '廠商介紹' }]} />
         </div>
       </section>
 
@@ -189,10 +187,10 @@ export default function VendorProfile() {
                   </Select>
                 </label>
               </div>
-              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-                {visible.map((i) => (
+              <ul className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
+                {visible.map((i, k) => (
                   <li key={i.id}>
-                    <InstallCard install={i} vendorName={company.name} isDemo={company.isDemo} />
+                    <InstallCard install={i} vendorName={company.name} isDemo={company.isDemo} pick={picks[k]} />
                   </li>
                 ))}
               </ul>

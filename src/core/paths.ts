@@ -33,4 +33,9 @@ export const paths = {
   about: () => '/about',
   /** 方法與公式出處總覽（PROP-0007 4d）. */
   methodology: () => '/methodology',
+  /** 節能改善流程: the 8 stages as a scroll-through. */
+  howItWorks: () => '/how-it-works',
+  faq: () => '/faq',
+  /** 依縣市找廠商. */
+  regions: (city?: string) => (city ? `/regions?city=${encodeURIComponent(city)}` : '/regions'),
 } as const

@@ -1,11 +1,11 @@
 {
-  "name": "greenmatch",
+  "name": "greenmatch-nature-style",
   "private": true,
   "version": "0.1.0",
   "type": "module",
   "description": "綠媒 GreenMatch — 中小企業減碳媒合平台 Demo",
   "scripts": {
-    "dev": "vite --port 5173 --strictPort",
+    "dev": "vite --port 5190 --strictPort",
     "build": "tsc -p tsconfig.app.json --noEmit && vite build && node scripts/to-artifact.mjs",
     "preview": "vite preview --port 4173 --strictPort",
     "typecheck": "tsc -p tsconfig.app.json --noEmit",

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Database, HardDrive, FlaskConical } from 'lucide-react'
+import { clearSearchDb, hasSearchDb } from '../core/searchDb'
 import { useStoreInfo } from '../core/store/StoreProvider'
 import { ConfirmDialog, useToast } from '../ui'
 
@@ -19,15 +20,17 @@ export function ModeBanner() {
         : '共享資料・所有試用者看到同一份資料'
       : mode === 'fakedb'
         ? '測試模式・資料只在這次開啟期間有效'
-        : '本機示範模式・資料只存在這個瀏覽器'
+        : hasSearchDb
+          ? '本機示範模式・資料只存在這台電腦'
+          : '本機示範模式・資料只存在這個瀏覽器'
 
   return (
-    <div className="bg-sunken text-xs text-muted">
-      <div className="gutter mx-auto flex max-w-6xl items-center gap-2 py-1.5">
+    <>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         {icon}
         <span>{text}</span>
         {resetDemo ? (
-          <button type="button" className="ml-auto underline underline-offset-2 hover:text-ink" onClick={() => setAsking(true)}>
+          <button type="button" className="min-h-10 font-bold underline underline-offset-4 hover:text-on-night" onClick={() => setAsking(true)}>
             重設示範資料
           </button>
         ) : null}
@@ -36,7 +39,7 @@ export function ModeBanner() {
         <ConfirmDialog
           open={asking}
           title="重設示範資料？"
-          body="你在這個瀏覽器新增或修改的公司、需求與案件都會清除，回到原本的示範內容。"
+          body="你在這個瀏覽器新增或修改的公司、需求、案件、搜尋紀錄與選擇紀錄都會清除，回到原本的示範內容。"
           confirmLabel="重設"
           variant="danger"
           busy={busy}
@@ -44,12 +47,13 @@ export function ModeBanner() {
           onConfirm={async () => {
             setBusy(true)
             await resetDemo()
+            const cleared = await clearSearchDb().then(() => true, () => false)
             setBusy(false)
             setAsking(false)
-            toast({ title: '已重設示範資料' })
+            toast(cleared ? { title: '已重設示範資料' } : { title: '示範資料已重設，但搜尋資料庫沒有清除', body: '請確認本機伺服器仍在執行，再重設一次。', tone: 'error' })
           }}
         />
       ) : null}
-    </div>
+    </>
   )
 }

@@ -2,7 +2,7 @@
  * Demo cases at every stage, with timelines, quotes and saved AI comparisons.
  * Recommendations come from the real matching engine so seed and live results agree.
  */
-import { rankVendors } from '../../core/domain/matching'
+import { DEFAULT_WEIGHTS, rankVendors } from '../../core/domain/matching'
 import { STAGE_KEYS, stageIndex } from '../../core/constants/stages'
 import type {
   Case,
@@ -36,6 +36,8 @@ interface CaseSeed {
   done: Partial<Record<StageKey, string>>
   /** Preferred vendor to sign with, if it is among the 2 recommended. */
   prefer?: string
+  /** This factory chose to rank by the survey weights instead of the trained model. */
+  byWeights?: boolean
   surveyDate?: string
   contract?: { ntd: number; start: string; end: string }
   /** Expected monthly saving the quotes promise, kWh. */
@@ -59,6 +61,7 @@ const SEEDS: CaseSeed[] = [
   {
     id: 'c02',
     needId: 'n02',
+    byWeights: true,
     stage: 'survey',
     done: { register: '2026-11-08 14:05', assess: '2026-11-10 10:10' },
     surveyDate: '2026-11-16 10:00',
@@ -292,7 +295,7 @@ export function buildCases(companies: readonly Company[], reviews: readonly Revi
       continue
     }
     const factory = byId.get(n.factoryId) as Factory
-    const recs = rankVendors(n, factory, companies, reviews)
+    const recs = rankVendors(n, factory, companies, reviews, seed.byWeights ? DEFAULT_WEIGHTS : undefined)
     const si = stageIndex(seed.stage)
     const pastAssess = si > stageIndex('assess')
     const shortlist = pastAssess ? recs.map((r) => r.vendorId) : []

@@ -13,6 +13,8 @@ describe('信任頁面 /about、/methodology 與 Shell 導覽', () => {
     expect(screen.getByText('這個平台絕對不做什麼')).toBeTruthy()
     expect(screen.getByText(/資料只存在你的瀏覽器/)).toBeTruthy()
     expect(screen.getByText(/廠商看不到你，除非你自己聯絡他/)).toBeTruthy()
+    expect(screen.getByText(/會做需求中第一項設備的廠商優先/)).toBeTruthy()
+    expect(screen.getByText('31.25%')).toBeTruthy()
     expect(screen.getByRole('link', { name: /看所有計算公式與官方出處/ }).getAttribute('href')).toBe('/methodology')
   })
 
@@ -29,20 +31,16 @@ describe('信任頁面 /about、/methodology 與 Shell 導覽', () => {
     expect(tariffLink.getAttribute('href')).toContain('moeaea.gov.tw')
   })
 
-  it('Shell 手機底部導覽第 2 格為電費單健檢、「更多」抽屜含市集與信任頁、footer 不含試用回饋', async () => {
+  it('Shell 手機選單含電費單健檢、市集、信任頁與試用回饋；footer 不含試用回饋', async () => {
     renderApp(routes, { url: '/bill-checkup', data: {}, companyId: null })
 
-    const mobileNav = await screen.findByRole('navigation', { name: '底部導覽' })
-    expect(within(mobileNav).getByRole('link', { name: '電費單健檢' })).toBeTruthy()
-
-    const moreBtn = within(mobileNav).getByRole('button', { name: '更多' })
-    fireEvent.click(moreBtn)
-
-    const drawer = await screen.findByRole('region', { name: '更多導覽選項' })
-    expect(within(drawer).getByRole('link', { name: '需求市集' })).toBeTruthy()
-    expect(within(drawer).getByRole('link', { name: '關於我們與隱私' })).toBeTruthy()
-    expect(within(drawer).getByRole('link', { name: '方法與公式出處' })).toBeTruthy()
-    expect(within(drawer).getByRole('link', { name: '試用回饋' })).toBeTruthy()
+    fireEvent.click(await screen.findByRole('button', { name: '開啟選單' }))
+    const menu = await screen.findByRole('navigation', { name: '手機選單' })
+    for (const name of ['電費單健檢', '需求市集', '關於我們與隱私', '方法與公式出處', '填寫試用回饋']) {
+      expect(within(menu).getByRole('link', { name, hidden: true })).toBeTruthy()
+    }
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('navigation', { name: '手機選單' })).toBeNull()
 
     const footer = screen.getByRole('contentinfo')
     expect(within(footer).getByRole('link', { name: '關於我們與資料隱私' })).toBeTruthy()
